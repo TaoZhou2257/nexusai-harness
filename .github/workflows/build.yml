@@ -10,6 +10,11 @@ name: build
 # macOS mounts the DMG and starts the app, Windows installs the installer and
 # starts what it installed (see scripts/ci/*). A tag publishes a Release.
 #
+# Hosted macOS arm64 runners are often never assigned. GitHub then cancels the
+# macOS job after about 15 minutes with "not acquired by Runner", before any
+# step runs. retry-macos-runner re-queues only those jobs. Do not delete it
+# when a release narrows the brand or architecture matrix.
+#
 # Required repository secrets:
 #   NEXUSAI_BASE_URL   e.g. http://agent.nexusai.net.cn:8081
 #   NEXUSAI_AES_KEY    login-payload decryption key
@@ -62,6 +67,25 @@ jobs:
           name: nexusai-builder-mac-arm64-${{ matrix.label }}
           path: apps/nexusai-desktop/dist/*.dmg
           if-no-files-found: error
+
+  # The macOS job cannot retry itself: when no runner is assigned it is
+  # cancelled before the first step. This job runs on Ubuntu and re-queues
+  # only those macOS jobs. A job that started and then failed is left alone.
+  retry-macos-runner:
+    name: Retry macOS if no runner was acquired
+    needs: [mac]
+    if: always() && needs.mac.result != 'success' && needs.mac.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-queue macOS jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_ATTEMPT: "6"
+        run: bash scripts/ci/rerun-unacquired-macos.sh
 
   windows:
     name: Windows ${{ matrix.label }} (x64, nsis)

@@ -1,0 +1,12 @@
+---
+description: macOS 托管 runner 没分到机器时自动重试，不要当成构建失败
+alwaysApply: true
+---
+
+# macOS runner 没分到不是构建失败
+
+`macos-15` 的 arm64 托管机器经常在任务还没开始时被 GitHub 取消。注解是 `not acquired by Runner`，`runner_name` 为空，步骤数为 0，大约 15 分钟。`macos-latest` 和 `macos-26` 是同一批机器，换标签解决不了。
+
+这不是安装包脚本的错。`.github/workflows/build.yml` 的 `retry-macos-runner` 会在 Ubuntu 上调用 `scripts/ci/rerun-unacquired-macos.sh`，把这种 macOS job 重新排队，最多 6 次。发版提交改品牌或架构矩阵时留下这个 job，不要删。
+
+不要为此改成只发 Windows，也不要重打 tag。6 次仍然取消，才算真的没有机器：只重跑没起来的 macOS job，已经成功的 Windows 不要重跑。真正跑起来之后失败的验收或编译，不要用这个重试盖住。

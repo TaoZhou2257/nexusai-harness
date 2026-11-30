@@ -14,7 +14,9 @@
 
 **已验证**：`verify-profile-layout.mjs`。还没跑 `prepare-runtime`，也还没在桌面里看插件页。
 
-**发版**：品牌 `syrz`（只打审源润泽），架构 `both`（macOS arm64 + Windows x64）。版本 0.1.27 → 0.1.28。发版提交矩阵只留审源润泽，两个 job 都跑，Release 上传 dmg + exe。tag `v0.1.28` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成三品牌、两架构。先推 tag，再推分支。
+**发版**：品牌 `syrz`（只打审源润泽），架构 `both`（macOS arm64 + Windows x64）。版本 0.1.27 → 0.1.28。发版提交矩阵只留审源润泽，两个 job 都跑，Release 上传 dmg + exe。tag `v0.1.28` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成三品牌、两架构。先推 tag，再推分支。macOS 第一次因托管 runner 没分到被取消（步骤数为 0），已单独重跑；Windows 那次是成功的。
+
+**macOS runner**：`scripts/ci/rerun-unacquired-macos.sh` 和 workflow 的 `retry-macos-runner` 会在注解为 `not acquired by Runner` 时自动重排队，最多 6 次。约束在 `.cursor/rules/macos-runner-retry.mdc` 和 AGENTS.md。已随 `v1.0` 推送，提交含 `[skip ci]`。当前这次 `v0.1.28` 用不它，下一次发版才生效。
 
 ## 本次交接（2026-11-24 · v0.1.27：预置服务器 localhost + 只发赛孚唯双平台）
 
