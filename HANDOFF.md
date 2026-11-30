@@ -2,6 +2,18 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-11-30 · 内置 dsh-ppocr，未发版）
+
+**做什么**：把 `/Users/toby/Projects/opencode-ppocr-mcp` 打进安装包，和已经在里面的 dsh-im 一样是 profile bundle。插件页「已安装」里默认有「PP-OCR 本地文字识别」。这张卡片不能点进详情，开关是禁用的；下次启动也会把 `dsh-ppocr` 放回 `dsh.profile.bundles`。dsh-im 也不能点进详情，开关仍可用，关掉后重启保持关闭。
+
+**包**：`npm pack` 后的 `apps/nexusai-desktop/vendor/dsh-ppocr.tgz`。`prepare-runtime` 把它放进 profile 依赖和 `dsh.profile.bundles`，并覆盖 pnpm 解出来的目录。`profile-link.cjs` 启动时把 `dsh-ppocr` 链进 home（无 scope，路径是 `node_modules/dsh-ppocr`）。
+
+**界面锁在我们的客户端**，没改 upstream：`client/sealed-plugins.ts`。两张卡片的标题点击和 Enter/空格都被吃掉，详情页如果开出来会立刻点返回。OCR 的开关被设成 disabled。dsh-im 的开关不拦。
+
+**OCR 运行时还没打进包**。插件自己找 PATH 上的 Python，并且要已装 `paddlepaddle==3.0.0`、`paddleocr==3.7.0`、`onnxruntime`、`Pillow`。模型约 170MB，第一次调用才下到 `~/.paddlex/official_models/`。不需要 API key。
+
+**已验证**：`verify-profile-layout.mjs`。还没跑 `prepare-runtime`，也还没在桌面里看插件页。
+
 ## 本次交接（2026-11-24 · v0.1.27：预置服务器 localhost + 只发赛孚唯双平台）
 
 **变更**：仓库默认打包地址改为 `http://127.0.0.1:8081`（`prepare-runtime.mjs` 未设 `NEXUSAI_BASE_URL` 时写入）。GitHub Secret `NEXUSAI_BASE_URL` 已改为同一地址。

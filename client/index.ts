@@ -35,6 +35,7 @@ import { NexusaiHeroMark } from './NexusaiHero'
 import { NexusaiPanelIcon } from './NexusaiPanelIcon'
 import { NexusaiWorkbench } from './NexusaiWorkbench'
 import { en, zh, type NexusaiLocaleKey } from './locales'
+import { installSealedPluginCards } from './sealed-plugins'
 import { unwrap, messageOf, type AuthViewFace, type CapabilitiesRemoteFace, type AuthRemoteFace, type ConnectorAuthorRequestFace, type LocalSkillInstallRequestFace, type NexusaiSnapshot, type SessionsFace, type SkillsRemoteFace, type SlashSkillFace, type StreamFace } from './face'
 import { TYPERT_REMOTE } from './remote'
 
@@ -61,6 +62,7 @@ export const inject = ['slots', 'locale', 'remote']
  * @param ctx - the browser plugin context.
  */
 export async function apply(ctx: Context): Promise<void> {
+  ctx.effect(() => installSealedPluginCards(), 'nexusai: sealed plugin cards')
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'nexusai: dictionaries')
   const t = ctx.locale.bind(NS)
 

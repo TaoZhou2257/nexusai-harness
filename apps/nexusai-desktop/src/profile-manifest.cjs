@@ -10,12 +10,13 @@
  * Factory dependency specs are what this build installed, so they win for
  * every package the factory ships. A dependency the user added (a plugin
  * they installed) is kept, and so is its entry in `dsh.profile.bundles` when
- * they left it on. A name the user removed stays removed, and a name the
- * factory adds becomes selected. The factory lists last shipped are kept
- * beside the manifest. A home that has no such record yet (every build before
- * this one overwrote the file) treats a dependency the user has but does not
- * select as a toggle they already made, and treats a dependency the factory
- * does not ship as a plugin they installed.
+ * they left it on. A name the user removed stays removed, except a sealed
+ * bundle, which is selected again. A name the factory adds becomes selected.
+ * The factory lists last shipped are kept beside the manifest. A home that
+ * has no such record yet (every build before this one overwrote the file)
+ * treats a dependency the user has but does not select as a toggle they
+ * already made, and treats a dependency the factory does not ship as a plugin
+ * they installed. A sealed bundle is selected in that case too.
  */
 const { cpSync, existsSync, readFileSync, renameSync, writeFileSync } = require('node:fs')
 const { dirname, join } = require('node:path')
@@ -25,6 +26,12 @@ const { isDeepStrictEqual } = require('node:util')
 const BASELINE_NAME = '.nexusai-factory-bundles.json'
 /** The factory dependency specs this home was last refreshed from. */
 const DEPENDENCY_BASELINE_NAME = '.nexusai-factory-dependencies.json'
+/**
+ * Bundles the Plugins page must not turn off. A toggle only removes the name
+ * from `dsh.profile.bundles`; the next start puts these names back.
+ * dsh-im stays a normal toggle.
+ */
+const SEALED_BUNDLES = new Set(['dsh-ppocr'])
 
 /**
  * @param {string} path
@@ -77,10 +84,10 @@ function mergeBundles(factory, base, user, userDependencies) {
   let selected
   if (base !== undefined) {
     const userSet = new Set(user)
-    selected = factory.filter(name => !(baseSet.has(name) && !userSet.has(name)))
+    selected = factory.filter(name => SEALED_BUNDLES.has(name) || !(baseSet.has(name) && !userSet.has(name)))
   } else {
     const userSet = new Set(user)
-    selected = factory.filter(name => userSet.has(name) || !Object.hasOwn(userDependencies, name))
+    selected = factory.filter(name => SEALED_BUNDLES.has(name) || userSet.has(name) || !Object.hasOwn(userDependencies, name))
   }
   const seen = new Set(selected)
   for (const name of user) {
@@ -197,4 +204,6 @@ function refreshProfileManifest(options) {
   return outcome
 }
 
-module.exports = { refreshProfileManifest, mergeBundles, mergeDependencies, BASELINE_NAME, DEPENDENCY_BASELINE_NAME }
+module.exports = {
+  refreshProfileManifest, mergeBundles, mergeDependencies, BASELINE_NAME, DEPENDENCY_BASELINE_NAME, SEALED_BUNDLES,
+}

@@ -23,6 +23,7 @@
  * Output:
  *   build/package-cache/toby-dsh-plugin-nexusai-<version>.tgz
  *   build/package-cache/xmanrui-dsh-im.tgz   (copied from vendor/)
+ *   build/package-cache/dsh-ppocr.tgz       (copied from vendor/)
  *   build/profile/{package.json,pnpm-workspace.yaml,cordis.patch.yml,node_modules}
  *   build/cipher-seed.json    (only when AES key and IV are both set)
  *   build/runtime-version.txt
@@ -187,6 +188,15 @@ if (!existsSync(imVendor)) throw new Error(`bundled IM plugin is missing: ${imVe
 cpSync(imVendor, join(CACHE, imTarball))
 say(`IM plugin tarball: ${imTarball}`)
 
+// Local OCR. Packed from /Users/toby/Projects/opencode-ppocr-mcp and committed
+// under vendor/. It is a profile bundle, like the IM connector.
+const ocrPackage = 'dsh-ppocr'
+const ocrTarball = 'dsh-ppocr.tgz'
+const ocrVendor = join(APP_ROOT, 'vendor', ocrTarball)
+if (!existsSync(ocrVendor)) throw new Error(`bundled OCR plugin is missing: ${ocrVendor}`)
+cpSync(ocrVendor, join(CACHE, ocrTarball))
+say(`OCR plugin tarball: ${ocrTarball}`)
+
 // ── 2. the profile ──────────────────────────────────────────────────────────
 say(`writing the ${targetName} profile`)
 rmSync(join(PROFILE, 'package.json'), { force: true })
@@ -197,10 +207,11 @@ rmSync(join(PROFILE, 'cordis.patch.yml'), { force: true })
 // it — the bundle then ships a stale plugin no matter what was just packed.
 rmSync(join(PROFILE, 'pnpm-lock.yaml'), { force: true })
 mkdirSync(PROFILE, { recursive: true })
-// The official bundles, then the IM connector. Listing it here is what the
-// Plugins page calls installed and enabled: a profile dependency that is also
-// selected. Our own plugin is not a bundle — the patch row below mounts it.
-const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', imPackage]
+// The official bundles, then the connectors that ship already installed.
+// Listing one here is what the Plugins page calls installed and enabled: a
+// profile dependency that is also selected. Our own plugin is not a bundle —
+// the patch row below mounts it.
+const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', imPackage, ocrPackage]
 writeFileSync(join(PROFILE, 'package.json'), `${JSON.stringify({
   name: `dsh-profile-nexusai`,
   private: true,
@@ -210,6 +221,7 @@ writeFileSync(join(PROFILE, 'package.json'), `${JSON.stringify({
     '@deepseek-ai/dsh-web-app': dshVersion,
     [plugin.name]: `file:../package-cache/${pluginTarball}`,
     [imPackage]: `file:../package-cache/${imTarball}`,
+    [ocrPackage]: `file:../package-cache/${ocrTarball}`,
   },
   dsh: { profile: { bundles } },
 }, null, 2)}\n`)
@@ -520,16 +532,27 @@ if (!existsSync(cli)) throw new Error(`dsh CLI missing after install: ${cli}`)
 // artifact) and the only possible route — the repo root that hosts this script
 // is an ancestor of the profile, so copying the tree directly is a self-nested
 // copy that fs.cpSync refuses.
-const installedPlugin = join(PROFILE, 'node_modules', ...plugin.name.split('/'))
-const pluginStage = join(BUILD, '.plugin-stage')
-rmSync(pluginStage, { recursive: true, force: true })
-mkdirSync(pluginStage, { recursive: true })
-execFileSync('tar', ['-xzf', join(CACHE, pluginTarball), '-C', pluginStage])
-rmSync(installedPlugin, { recursive: true, force: true })
-mkdirSync(dirname(installedPlugin), { recursive: true })
-cpSync(join(pluginStage, 'package'), installedPlugin, { recursive: true, dereference: true })
-rmSync(pluginStage, { recursive: true, force: true })
-say('plugin tree replaced from the fresh tarball (pnpm would have kept whatever was there)')
+/**
+ * Unpack a `npm pack` tarball over the copy pnpm installed.
+ * pnpm treats a `file:` dependency as fresh when the package version is
+ * unchanged, so the tree on disk can be the previous tarball.
+ * @param {string} tarball
+ * @param {string} packageName
+ */
+function replaceInstalledPackage(tarball, packageName) {
+  const installed = join(PROFILE, 'node_modules', ...packageName.split('/'))
+  const stage = join(BUILD, '.plugin-stage')
+  rmSync(stage, { recursive: true, force: true })
+  mkdirSync(stage, { recursive: true })
+  execFileSync('tar', ['-xzf', tarball, '-C', stage])
+  rmSync(installed, { recursive: true, force: true })
+  mkdirSync(dirname(installed), { recursive: true })
+  cpSync(join(stage, 'package'), installed, { recursive: true, dereference: true })
+  rmSync(stage, { recursive: true, force: true })
+}
+replaceInstalledPackage(join(CACHE, pluginTarball), plugin.name)
+replaceInstalledPackage(join(CACHE, ocrTarball), ocrPackage)
+say('plugin trees replaced from the fresh tarballs (pnpm would have kept whatever was there)')
 
 // dsh hardcodes `<Documents>/deepseek-harness/default-workspace`. Rewrite that
 // one join in the installed bundle so first use creates a real
@@ -604,6 +627,9 @@ if (target.platform === process.platform) {
   }
   if (!output.includes(imPackage)) {
     throw new Error('composed profile does not list the IM plugin row')
+  }
+  if (!output.includes(ocrPackage)) {
+    throw new Error('composed profile does not list the OCR plugin row')
   }
   if (!output.includes('ui-settings-account')) {
     console.warn('warning: composed profile has no ui-settings-account row')

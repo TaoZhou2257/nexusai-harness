@@ -3,27 +3,32 @@
  *
  * The installation (the prepared profile tree shipped in the app) stays where
  * it was built. The home receives the small manifests plus links to the
- * packages the profile itself resolves: the NexusAI plugin, and the IM bundle
- * (a selected profile dependency, so dsh looks it up from the home, not from
- * the CLI). Core packages still resolve from the installation the CLI is
- * launched from.
+ * packages the profile itself resolves: the NexusAI plugin, the IM bundle, and
+ * the OCR bundle (selected profile dependencies, so dsh looks them up from the
+ * home, not from the CLI). Core packages still resolve from the installation
+ * the CLI is launched from.
  * A previous build linked the whole `node_modules` tree; that link is removed
  * without following it.
  */
 const {
   cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, rmdirSync, symlinkSync, writeFileSync,
 } = require('node:fs')
-const { join, resolve } = require('node:path')
+const { dirname, join, resolve } = require('node:path')
 const { refreshProfilePatch } = require('./profile-patch.cjs')
 const { refreshProfileManifest } = require('./profile-manifest.cjs')
 
 const LAYOUT = 'plugin-link'
 const PLUGIN_SCOPE = '@toby'
 const PLUGIN_NAME = 'dsh-plugin-nexusai'
-/** Profile dependencies dsh resolves from the home, not from the CLI install. */
+/**
+ * Profile dependencies dsh resolves from the home, not from the CLI install.
+ * Each entry is the path under `node_modules`, so an unscoped package is one
+ * segment and a scoped package is two.
+ */
 const LINKED_PACKAGES = [
   [PLUGIN_SCOPE, PLUGIN_NAME],
   ['@xmanrui', 'dsh-im'],
+  ['dsh-ppocr'],
 ]
 
 /**
@@ -149,11 +154,11 @@ function materializeProfile(options) {
     )
   }
 
-  for (const [scope, name] of LINKED_PACKAGES) {
-    const from = join(source, 'node_modules', scope, name)
-    const to = join(modules, scope, name)
+  for (const segments of LINKED_PACKAGES) {
+    const from = join(source, 'node_modules', ...segments)
+    const to = join(modules, ...segments)
     if (!existsSync(from)) throw new Error(`bundled runtime is incomplete (missing ${from})`)
-    mkdirSync(join(modules, scope), { recursive: true })
+    mkdirSync(dirname(to), { recursive: true })
     const linkEntry = lstatSync(to, { throwIfNoEntry: false })
     const linkOk = linkEntry?.isSymbolicLink() === true && existsSync(to) && readlinkSync(to) === from
     if (installed !== expected || !linkOk) {

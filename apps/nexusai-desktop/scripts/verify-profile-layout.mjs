@@ -22,11 +22,14 @@ const source = join(root, 'install')
 const plugin = join(source, 'node_modules', '@toby', 'dsh-plugin-nexusai')
 const im = join(source, 'node_modules', '@xmanrui', 'dsh-im')
 const cli = join(source, 'node_modules', '@deepseek-ai', 'dsh', 'lib')
+const ocr = join(source, 'node_modules', 'dsh-ppocr')
 mkdirSync(plugin, { recursive: true })
 mkdirSync(im, { recursive: true })
+mkdirSync(ocr, { recursive: true })
 mkdirSync(cli, { recursive: true })
 writeFileSync(join(plugin, 'package.json'), '{"name":"@toby/dsh-plugin-nexusai"}\n')
 writeFileSync(join(im, 'package.json'), '{"name":"@xmanrui/dsh-im"}\n')
+writeFileSync(join(ocr, 'package.json'), '{"name":"dsh-ppocr"}\n')
 writeFileSync(join(cli, 'bin.js'), '// cli\n')
 writeFileSync(join(source, 'package.json'), '{"name":"dsh-profile-nexusai"}\n')
 writeFileSync(join(source, 'cordis.patch.yml'), 'baseUrl: only\n')
@@ -40,6 +43,7 @@ const linked = join(modules, '@toby', 'dsh-plugin-nexusai')
 check('node_modules is a real directory', lstatSync(modules).isDirectory() && !lstatSync(modules).isSymbolicLink())
 check('plugin link points at the installation', lstatSync(linked).isSymbolicLink() && readlinkSync(linked) === plugin)
 check('IM bundle link points at the installation', readlinkSync(join(modules, '@xmanrui', 'dsh-im')) === im)
+check('OCR bundle link points at the installation', readlinkSync(join(modules, 'dsh-ppocr')) === ocr)
 check('cli stays in the installation', first.cli === join(cli, 'bin.js') && !existsSync(join(modules, '@deepseek-ai')))
 check('patch copied without being the install tree', readFileSync(join(home, 'profiles', 'nexusai', 'cordis.patch.yml'), 'utf8') === 'baseUrl: only\n')
 check('a manifest without a bundle list is copied whole', readFileSync(join(home, 'profiles', 'nexusai', 'package.json'), 'utf8') === '{"name":"dsh-profile-nexusai"}\n')
@@ -114,6 +118,7 @@ const userRows = [
 const patchSource = join(root, 'patch-install')
 mkdirSync(join(patchSource, 'node_modules', '@toby', 'dsh-plugin-nexusai'), { recursive: true })
 mkdirSync(join(patchSource, 'node_modules', '@xmanrui', 'dsh-im'), { recursive: true })
+mkdirSync(join(patchSource, 'node_modules', 'dsh-ppocr'), { recursive: true })
 mkdirSync(join(patchSource, 'node_modules', '@deepseek-ai', 'dsh', 'lib'), { recursive: true })
 writeFileSync(join(patchSource, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js'), '// cli\n')
 const patchHome = join(root, 'patch-home')
@@ -188,11 +193,13 @@ check('an unreadable patch is backed up and replaced', backups.length === 1 && r
 const manifestSource = join(root, 'manifest-install')
 mkdirSync(join(manifestSource, 'node_modules', '@toby', 'dsh-plugin-nexusai'), { recursive: true })
 mkdirSync(join(manifestSource, 'node_modules', '@xmanrui', 'dsh-im'), { recursive: true })
+mkdirSync(join(manifestSource, 'node_modules', 'dsh-ppocr'), { recursive: true })
 mkdirSync(join(manifestSource, 'node_modules', '@deepseek-ai', 'dsh', 'lib'), { recursive: true })
 writeFileSync(join(manifestSource, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js'), '// cli\n')
 writeFileSync(join(manifestSource, 'node_modules', '@toby', 'dsh-plugin-nexusai', 'package.json'), '{"name":"@toby/dsh-plugin-nexusai"}\n')
 writeFileSync(join(manifestSource, 'node_modules', '@xmanrui', 'dsh-im', 'package.json'), '{"name":"@xmanrui/dsh-im"}\n')
-const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@xmanrui/dsh-im']
+writeFileSync(join(manifestSource, 'node_modules', 'dsh-ppocr', 'package.json'), '{"name":"dsh-ppocr"}\n')
+const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@xmanrui/dsh-im', 'dsh-ppocr']
 const manifestText = (list, version = '0.2.1') => `${JSON.stringify({
   name: 'dsh-profile-nexusai',
   private: true,
@@ -202,6 +209,7 @@ const manifestText = (list, version = '0.2.1') => `${JSON.stringify({
     '@deepseek-ai/dsh-web-app': version,
     '@toby/dsh-plugin-nexusai': 'file:../package-cache/plugin.tgz',
     '@xmanrui/dsh-im': 'file:../package-cache/im.tgz',
+    'dsh-ppocr': 'file:../package-cache/ppocr.tgz',
   },
   dsh: { profile: { bundles: list } },
 }, null, 2)}\n`
@@ -221,12 +229,14 @@ const turnedOff = JSON.parse(readFileSync(manifestFile, 'utf8'))
 turnedOff.dsh.profile.bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app']
 writeFileSync(manifestFile, `${JSON.stringify(turnedOff, null, 2)}\n`)
 materializeManifest()
-check('restart keeps a bundle the user turned off', JSON.stringify(readBundles()) === JSON.stringify(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app']))
+check('restart keeps IM off and turns the sealed OCR bundle back on',
+  JSON.stringify(readBundles()) === JSON.stringify(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', 'dsh-ppocr']))
 
 rmSync(bundleBaseline)
 writeFileSync(manifestFile, `${JSON.stringify(turnedOff, null, 2)}\n`)
 materializeManifest()
-check('a home without a baseline still keeps a bundle turned off', JSON.stringify(readBundles()) === JSON.stringify(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app']))
+check('a home without a baseline still keeps IM off and restores sealed OCR',
+  JSON.stringify(readBundles()) === JSON.stringify(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', 'dsh-ppocr']))
 
 const older = JSON.parse(manifestText(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'], '0.2.0'))
 delete older.dependencies['@xmanrui/dsh-im']
@@ -240,7 +250,7 @@ writeFileSync(manifestFile, `${JSON.stringify(turnedOff, null, 2)}\n`)
 writeFileSync(join(manifestSource, 'package.json'), manifestText([...bundles, '@deepseek-ai/dsh-skill-office'], '0.2.2'))
 materializeManifest()
 check('an upgrade adds a factory bundle without turning a disabled one back on',
-  JSON.stringify(readBundles()) === JSON.stringify(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-skill-office']))
+  JSON.stringify(readBundles()) === JSON.stringify(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', 'dsh-ppocr', '@deepseek-ai/dsh-skill-office']))
 check('an upgrade refreshes dependencies around a kept toggle', JSON.parse(readFileSync(manifestFile, 'utf8')).dependencies['@deepseek-ai/dsh'] === '0.2.2')
 
 const withExtra = JSON.parse(readFileSync(manifestFile, 'utf8'))
