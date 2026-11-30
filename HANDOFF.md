@@ -2,7 +2,7 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
-## 本次交接（2026-11-30 · 内置 dsh-ppocr，未发版）
+## 本次交接（2026-11-30 · v0.1.28：内置 dsh-ppocr，只发审源润泽双平台）
 
 **做什么**：把 `/Users/toby/Projects/opencode-ppocr-mcp` 打进安装包，和已经在里面的 dsh-im 一样是 profile bundle。插件页「已安装」里默认有「PP-OCR 本地文字识别」。这张卡片不能点进详情，开关是禁用的；下次启动也会把 `dsh-ppocr` 放回 `dsh.profile.bundles`。dsh-im 也不能点进详情，开关仍可用，关掉后重启保持关闭。
 
@@ -13,6 +13,8 @@
 **OCR 运行时还没打进包**。插件自己找 PATH 上的 Python，并且要已装 `paddlepaddle==3.0.0`、`paddleocr==3.7.0`、`onnxruntime`、`Pillow`。模型约 170MB，第一次调用才下到 `~/.paddlex/official_models/`。不需要 API key。
 
 **已验证**：`verify-profile-layout.mjs`。还没跑 `prepare-runtime`，也还没在桌面里看插件页。
+
+**发版**：品牌 `syrz`（只打审源润泽），架构 `both`（macOS arm64 + Windows x64）。版本 0.1.27 → 0.1.28。发版提交矩阵只留审源润泽，两个 job 都跑，Release 上传 dmg + exe。tag `v0.1.28` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成三品牌、两架构。先推 tag，再推分支。
 
 ## 本次交接（2026-11-24 · v0.1.27：预置服务器 localhost + 只发赛孚唯双平台）
 
