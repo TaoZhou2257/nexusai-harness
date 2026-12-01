@@ -143,7 +143,7 @@ try {
   Write-Host '== checking the client plugin mounted (launcher marker) =='
   Push-Location $app
   try {
-    $out = node scripts/check-client-mounted.mjs $Port 6000 2>&1 | Out-String
+    $out = node scripts/check-client-mounted.mjs $Port 15000 2>&1 | Out-String
     Write-Host $out.Trim()
     if ($out -notmatch '"launcher":\s*[1-9]') { Show-Evidence 'launcher marker absent' $fresh; throw 'client plugin did not mount (no launcher marker)' }
   } finally { Pop-Location }

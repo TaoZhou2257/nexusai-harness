@@ -8,6 +8,10 @@
 
 **发版**：品牌 `syrz`（只打审源润泽），架构 `win`（只打 Windows x64）。版本 0.1.28 → 0.1.29。发版提交里 macOS job 为 `if: false`，Windows 矩阵只留审源润泽，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.29` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成三品牌、两架构。先推 tag，再推分支。
 
+**v0.1.29 验收**：Windows 安装、启动、运行时都通过。启动器标记检查连上调试口后立刻得到空结果（两次都不到 1 秒，页面内的 6 秒等待没执行），被记成客户端没挂上。`check-client-mounted.mjs` 改为在时限内反复读标记，空结果重试。
+
+**v0.1.30**：品牌 `syrz`，架构 `win`。版本 0.1.29 → 0.1.30。上面的检查修正打进这个 tag。macOS job 为 `if: false`，Windows 矩阵只留审源润泽，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。随后一笔 `[skip ci]` 把 workflow 恢复成三品牌、两架构。先推 tag，再推分支。
+
 ## 本次交接（2026-11-30 · v0.1.28：内置 dsh-ppocr，只发审源润泽双平台）
 
 **做什么**：把 `/Users/toby/Projects/opencode-ppocr-mcp` 打进安装包，和已经在里面的 dsh-im 一样是 profile bundle。插件页「已安装」里默认有「PP-OCR 本地文字识别」。这张卡片不能点进详情，开关是禁用的；下次启动也会把 `dsh-ppocr` 放回 `dsh.profile.bundles`。dsh-im 也不能点进详情，开关仍可用，关掉后重启保持关闭。
