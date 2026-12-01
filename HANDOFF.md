@@ -4,7 +4,9 @@
 
 ## 本次交接（2026-12-01 · dsh-ppocr 模型源改为国内优先）
 
-**做什么**：第一次拉 PP-OCRv6 模型时，默认顺序改为百度 BOS → AI Studio → ModelScope → Hugging Face。环境里已经有 `PADDLE_PDX_MODEL_SOURCE` 时，那个值仍排第一，其余仍按国内在前。改在 `/Users/toby/Projects/opencode-ppocr-mcp/server.py`，并重新 `npm pack` 覆盖了 `apps/nexusai-desktop/vendor/dsh-ppocr.tgz`。已确认 BOS 上 `PP-OCRv6_medium_det_infer.tar` 存在（约 62MB）。插件测试通过。已安装的 v0.1.28 仍是旧包，要这次发版打包才带上这个顺序。
+**做什么**：第一次拉 PP-OCRv6 模型时，默认顺序改为百度 BOS → AI Studio → ModelScope → Hugging Face。环境里已经有 `PADDLE_PDX_MODEL_SOURCE` 时，那个值仍排第一，其余仍按国内在前。改在 `/Users/toby/Projects/opencode-ppocr-mcp/server.py`，并重新 `npm pack` 覆盖了 `apps/nexusai-desktop/vendor/dsh-ppocr.tgz`。已确认 BOS 上 `PP-OCRv6_medium_det_infer.tar` 存在（约 62MB）。插件测试通过。
+
+**发版**：品牌 `syrz`（只打审源润泽），架构 `win`（只打 Windows x64）。版本 0.1.28 → 0.1.29。发版提交里 macOS job 为 `if: false`，Windows 矩阵只留审源润泽，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.29` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成三品牌、两架构。先推 tag，再推分支。
 
 ## 本次交接（2026-11-30 · v0.1.28：内置 dsh-ppocr，只发审源润泽双平台）
 
