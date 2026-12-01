@@ -2,6 +2,10 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-12-01 · dsh-ppocr 模型源改为国内优先）
+
+**做什么**：第一次拉 PP-OCRv6 模型时，默认顺序改为百度 BOS → AI Studio → ModelScope → Hugging Face。环境里已经有 `PADDLE_PDX_MODEL_SOURCE` 时，那个值仍排第一，其余仍按国内在前。改在 `/Users/toby/Projects/opencode-ppocr-mcp/server.py`，并重新 `npm pack` 覆盖了 `apps/nexusai-desktop/vendor/dsh-ppocr.tgz`。已确认 BOS 上 `PP-OCRv6_medium_det_infer.tar` 存在（约 62MB）。插件测试通过。已安装的 v0.1.28 仍是旧包，要这次发版打包才带上这个顺序。
+
 ## 本次交接（2026-11-30 · v0.1.28：内置 dsh-ppocr，只发审源润泽双平台）
 
 **做什么**：把 `/Users/toby/Projects/opencode-ppocr-mcp` 打进安装包，和已经在里面的 dsh-im 一样是 profile bundle。插件页「已安装」里默认有「PP-OCR 本地文字识别」。这张卡片不能点进详情，开关是禁用的；下次启动也会把 `dsh-ppocr` 放回 `dsh.profile.bundles`。dsh-im 也不能点进详情，开关仍可用，关掉后重启保持关闭。
