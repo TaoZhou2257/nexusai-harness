@@ -2,6 +2,12 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-12-07 · 新品牌杭州资本 hzzbco）
+
+第三个白标客户。目录 `apps/nexusai-desktop/branding/hzzbco/`。界面名称「杭州资本」。目录名、`NEXUSAI_CUSTOMER`、`artifactPrefix`、`workspaceDirectory`、安装包前缀都是 `hzzbco`。CI 矩阵 mac 和 windows 都加了这一项。发版询问增加 `hzzbco`：只打杭州资本。
+
+素材包在桌面 `杭州资本_桌面应用Logo素材包`，里面没有横版字标。桌面图标用 `01_应用图标_AppIcons/red_bg/icon_512x512.png`（红色圆角，放大到 `icon-1024.png`，`make-icons.mjs` 生成 icns/ico）。登录框 `logo.png` 和侧栏 `mark.png` 用 `04_图形标志_MarkOnly/hangzhou_capital_mark_red.png`（571×475，宽高比 1.20，侧栏正方形检查能过）。原稿存成 `source-app-icon.png`、`source-mark.png`，不进安装包。已提交。发版待确认品牌和架构。
+
 ## 本次交接（2026-12-01 · dsh-ppocr 模型源改为国内优先）
 
 **做什么**：第一次拉 PP-OCRv6 模型时，默认顺序改为百度 BOS → AI Studio → ModelScope → Hugging Face。环境里已经有 `PADDLE_PDX_MODEL_SOURCE` 时，那个值仍排第一，其余仍按国内在前。改在 `/Users/toby/Projects/opencode-ppocr-mcp/server.py`，并重新 `npm pack` 覆盖了 `apps/nexusai-desktop/vendor/dsh-ppocr.tgz`。已确认 BOS 上 `PP-OCRv6_medium_det_infer.tar` 存在（约 62MB）。插件测试通过。
