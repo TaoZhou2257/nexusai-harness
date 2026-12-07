@@ -32,7 +32,6 @@ on:
 jobs:
   mac:
     name: macOS ${{ matrix.label }} (arm64, dmg)
-    if: false
     runs-on: macos-15
     strategy:
       fail-fast: false
@@ -97,6 +96,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - customer: ''
+            label: NexusAIHarness
+          - customer: shenyuanrunze
+            label: ShenYuanRunZe
+          - customer: isafeways
+            label: isafeways
           - customer: hzzbco
             label: hzzbco
     steps:
@@ -139,7 +144,7 @@ jobs:
   release:
     name: Release (tag only)
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows]
+    needs: [mac, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -154,15 +159,17 @@ jobs:
         run: |
           set -euo pipefail
           ls -la release-assets
-          notes="内置 dsh 的 NexusAI 桌面端，**未签名**安装包。本次只发布杭州资本（hzzbco）的 Windows x64。
+          notes="内置 dsh 的 NexusAI 桌面端，**未签名**安装包。
 
-          - Windows (x64)：\`hzzbco-Setup-*.exe\` — SmartScreen 拦一下，「更多信息 → 仍要运行」
+          - macOS (arm64)：\`NexusAIHarness-*-arm64.dmg\` — 首次打开需右键 →「打开」，或在「系统设置 → 隐私与安全性」里放行
+          - Windows (x64)：\`NexusAIHarness-Setup-*.exe\` — SmartScreen 拦一下，「更多信息 → 仍要运行」
+          - 白标客户包（\`ShenYuanRunZe-*\` 审源润泽，\`isafeways-*\` 赛孚唯，\`hzzbco-*\` 杭州资本）：给客户的定制版，未登录即显示客户品牌，登录逻辑与默认版一致
 
-          首次启动会在用户目录下生成 dsh home（Windows：\`%APPDATA%\\<应用名>\\dsh-home\`），其中已预置好 NexusAI 连接器配置；默认服务器地址可在登录弹窗顶部修改。"
+          首次启动会在用户目录下生成 dsh home（升级自旧版本的应用名时会自动接管旧目录）（macOS：\`~/Library/Application Support/<应用名>/dsh-home\`；Windows：\`%APPDATA%\\<应用名>\\dsh-home\`），其中已预置好 NexusAI 连接器配置；默认服务器地址可在登录弹窗顶部修改。"
           # Filenames contain spaces; a glob keeps each match as one word, so it
           # is correct here where an unquoted variable would split.
           gh release create "$GITHUB_REF_NAME" \
             --repo "$GITHUB_REPOSITORY" \
             --title "NexusAIHarness $GITHUB_REF_NAME" \
             --notes "$notes" \
-            release-assets/*.exe
+            release-assets/*.dmg release-assets/*.exe
