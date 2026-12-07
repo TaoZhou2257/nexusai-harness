@@ -6,7 +6,9 @@
 
 第三个白标客户。目录 `apps/nexusai-desktop/branding/hzzbco/`。界面名称「杭州资本」。目录名、`NEXUSAI_CUSTOMER`、`artifactPrefix`、`workspaceDirectory`、安装包前缀都是 `hzzbco`。CI 矩阵 mac 和 windows 都加了这一项。发版询问增加 `hzzbco`：只打杭州资本。
 
-素材包在桌面 `杭州资本_桌面应用Logo素材包`，里面没有横版字标。桌面图标用 `01_应用图标_AppIcons/red_bg/icon_512x512.png`（红色圆角，放大到 `icon-1024.png`，`make-icons.mjs` 生成 icns/ico）。登录框 `logo.png` 和侧栏 `mark.png` 用 `04_图形标志_MarkOnly/hangzhou_capital_mark_red.png`（571×475，宽高比 1.20，侧栏正方形检查能过）。原稿存成 `source-app-icon.png`、`source-mark.png`，不进安装包。已提交。发版待确认品牌和架构。
+素材包在桌面 `杭州资本_桌面应用Logo素材包`，里面没有横版字标。桌面图标用 `01_应用图标_AppIcons/red_bg/icon_512x512.png`（红色圆角，放大到 `icon-1024.png`，`make-icons.mjs` 生成 icns/ico）。登录框 `logo.png` 和侧栏 `mark.png` 用 `04_图形标志_MarkOnly/hangzhou_capital_mark_red.png`（571×475，宽高比 1.20，侧栏正方形检查能过）。原稿存成 `source-app-icon.png`、`source-mark.png`，不进安装包。
+
+**发版**：品牌 `hzzbco`（只打杭州资本），架构 `win`（只打 Windows x64）。版本 0.1.30 → 0.1.31。发版提交里 macOS job 为 `if: false`，Windows 矩阵只留杭州资本，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.31` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构。先推 tag，再推分支。
 
 ## 本次交接（2026-12-01 · dsh-ppocr 模型源改为国内优先）
 
