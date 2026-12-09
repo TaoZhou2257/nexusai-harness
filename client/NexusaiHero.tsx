@@ -22,8 +22,8 @@ import markUrl from './assets/icon-mark-128.png'
 import { useBranding } from './NexusaiBrand'
 import type { NexusaiAuthOps } from './face'
 
-/** The headline shown instead of dsh's "探索未至之境". */
-const HEADLINE = '探索 AGI 之无限可能'
+/** The headline shown instead of dsh's "探索未至之境", unless a customer sets its own. */
+const DEFAULT_HEADLINE = '探索 AGI 之无限可能'
 
 /** Badge / headline elements, matched by CSS-module local name (the hash changes per build). */
 const TITLE_GROUP = '[class*="_titleGroup"]'
@@ -41,9 +41,9 @@ function badgeText(authVersion: string | undefined): string {
  * Rewrite the hero's headline and badge in place.
  * @param version - the text for the badge; '' leaves dsh's own label.
  */
-function patchHeroText(version: string): void {
+function patchHeroText(headline: string, version: string): void {
   for (const element of Array.from(document.querySelectorAll(HEADLINE_SPAN))) {
-    if (element.textContent !== HEADLINE) element.textContent = HEADLINE
+    if (element.textContent !== headline) element.textContent = headline
   }
   if (version === '') return
   for (const element of Array.from(document.querySelectorAll(PREVIEW_BADGE))) {
@@ -55,17 +55,19 @@ function patchHeroText(version: string): void {
 export function NexusaiHeroMark({ size = 34, auth }: { size?: number, auth?: NexusaiAuthOps }): ReactNode {
   const branding = useBranding(auth)
   const version = badgeText((branding?.version ?? '').trim() || (branding?.dshVersion ?? '').trim())
+  const headline = (branding?.heroHeadline ?? '').trim() || DEFAULT_HEADLINE
+  const glyph = (branding?.heroMarkUrl ?? '').trim() || markUrl
 
   useEffect(() => {
-    patchHeroText(version)
-    const observer = new MutationObserver(() => { patchHeroText(version) })
+    patchHeroText(headline, version)
+    const observer = new MutationObserver(() => { patchHeroText(headline, version) })
     observer.observe(document.body, { childList: true, subtree: true, characterData: true })
     return () => { observer.disconnect() }
-  }, [version])
+  }, [headline, version])
 
   return (
     <img
-      src={markUrl}
+      src={glyph}
       alt=""
       width={size}
       height={size}

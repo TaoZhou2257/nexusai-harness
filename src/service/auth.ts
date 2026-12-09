@@ -192,14 +192,26 @@ export class NexusaiAuthService extends TypertRemoteService {
     // (src/index.ts), and a branding fetch that raced it would read "not signed
     // in" and serve the customer brand to a logged-in user — with no later
     // identity change to correct it.
-    if ((await this.deps.store.load().catch(() => undefined)) === undefined) {
-      const customer = await this.deps.customerBranding()
-      if (customer !== undefined) {
+    const customer = await this.deps.customerBranding()
+    if ((await this.deps.store.load().catch(() => undefined)) === undefined && customer !== undefined) {
+      branding = {
+        ...branding,
+        name: customer.name,
+        ...(customer.markUrl === '' ? {} : { markUrl: customer.markUrl }),
+        ...(customer.logoUrl === '' ? {} : { logoUrl: customer.logoUrl }),
+      }
+    }
+    // The blank-conversation line is part of the packaged app, not the signed-in
+    // server brand. Only a customer that sets it replaces the shared headline
+    // and glyph; every other build leaves both alone, before and after login.
+    if (customer !== undefined) {
+      const heroHeadline = customer.heroHeadline.trim()
+      const heroMarkUrl = customer.heroMarkUrl.trim()
+      if (heroHeadline !== '' || heroMarkUrl !== '') {
         branding = {
           ...branding,
-          name: customer.name,
-          ...(customer.markUrl === '' ? {} : { markUrl: customer.markUrl }),
-          ...(customer.logoUrl === '' ? {} : { logoUrl: customer.logoUrl }),
+          ...(heroHeadline === '' ? {} : { heroHeadline }),
+          ...(heroMarkUrl === '' ? {} : { heroMarkUrl }),
         }
       }
     }

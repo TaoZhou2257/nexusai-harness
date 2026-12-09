@@ -273,7 +273,7 @@ if (customer !== '') {
   mkdirSync(destination, { recursive: true })
   cpSync(join(brandDir, 'brand.json'), join(destination, 'brand.json'))
   const brand = JSON.parse(readFileSync(join(brandDir, 'brand.json'), 'utf8'))
-  for (const key of ['mark', 'logo']) {
+  for (const key of ['mark', 'logo', 'heroMark']) {
     if (typeof brand[key] === 'string' && brand[key] !== '') {
       cpSync(join(brandDir, brand[key]), join(destination, brand[key]))
     }

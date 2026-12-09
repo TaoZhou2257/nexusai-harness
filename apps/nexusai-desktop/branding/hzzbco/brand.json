@@ -5,5 +5,7 @@
   "icns": "icon.icns",
   "ico": "icon.ico",
   "artifactPrefix": "hzzbco",
-  "workspaceDirectory": "hzzbco"
+  "workspaceDirectory": "hzzbco",
+  "heroHeadline": "以AI之眼，桥接天下，资润未来",
+  "heroMark": "mark.png"
 }

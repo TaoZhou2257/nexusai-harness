@@ -202,6 +202,10 @@ export interface BrandingFace {
   readonly markUrl: string
   /** The dsh build string shown under the sidebar brand name. */
   readonly dshVersion: string
+  /** Packaged blank-conversation headline. Absent means the shared default. */
+  readonly heroHeadline?: string
+  /** Packaged glyph for that headline. Absent means the shared mark. */
+  readonly heroMarkUrl?: string
 }
 
 /** One local skill file (enabled entries come from the registry, 关闭-ed

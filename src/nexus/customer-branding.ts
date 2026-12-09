@@ -24,12 +24,18 @@ export interface CustomerBranding {
   readonly markUrl: string
   /** Login-dialog logo, as a data URL ('' when absent or unreadable). */
   readonly logoUrl: string
+  /** Blank-conversation headline. Empty means the shared default stays. */
+  readonly heroHeadline: string
+  /** Glyph in front of that headline, as a data URL ('' = the shared mark). */
+  readonly heroMarkUrl: string
 }
 
 interface BrandFile {
   readonly name?: unknown
   readonly mark?: unknown
   readonly logo?: unknown
+  readonly heroHeadline?: unknown
+  readonly heroMark?: unknown
 }
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -95,10 +101,13 @@ async function parseBrandFile(file: string): Promise<CustomerBranding | undefine
     return undefined
   }
   const dir = dirname(file)
+  const heroHeadline = typeof doc.heroHeadline === 'string' ? doc.heroHeadline.trim() : ''
   return {
     name,
     markUrl: await squareMarkDataUrl(typeof doc.mark === 'string' ? join(dir, doc.mark) : ''),
     logoUrl: typeof doc.logo === 'string' ? await imageDataUrl(join(dir, doc.logo)) : '',
+    heroHeadline,
+    heroMarkUrl: typeof doc.heroMark === 'string' ? await imageDataUrl(join(dir, doc.heroMark)) : '',
   }
 }
 

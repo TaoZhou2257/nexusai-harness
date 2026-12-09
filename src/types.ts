@@ -150,6 +150,10 @@ export interface Branding {
   readonly markUrl: string
   /** The dsh build string the shell shows in the sidebar (`0.2.0-rc.2-639ed01`). */
   readonly dshVersion: string
+  /** Packaged blank-conversation headline. Absent means the shared default. */
+  readonly heroHeadline?: string
+  /** Packaged glyph for that headline. Absent means the shared mark. */
+  readonly heroMarkUrl?: string
 }
 
 /** One tool advertised by an MCP server (JSON-Schema input, as MCP returns it). */
