@@ -2,6 +2,10 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-12-16 · 杭州资本 logo 换成白底）
+
+桌面 `杭州的logo素材/hangzhou_capital_white_bg`（白底圆角、红标，无灰边）。`icon-1024.png` 用同目录的 `icon_1024x1024.png`（1024，不再从 512 放大）。`logo.png` 和 `mark.png` 用 `icon_512x512.png`（512 正方形）。侧栏、登录框、空白对话页标志都走这张白底图。`make-icons.mjs` 已重出 `icon.icns` / `icon.ico`。原稿是 `source-white-bg.svg` 和 `source-app-icon.png`，不进安装包。旧的红底图标和 `source-mark.png` 已换掉。没有改版本，没有发版。
+
 ## 本次交接（2026-12-07 · 新品牌杭州资本 hzzbco）
 
 第三个白标客户。目录 `apps/nexusai-desktop/branding/hzzbco/`。界面名称「杭州资本」。目录名、`NEXUSAI_CUSTOMER`、`artifactPrefix`、`workspaceDirectory`、安装包前缀都是 `hzzbco`。CI 矩阵 mac 和 windows 都加了这一项。发版询问增加 `hzzbco`：只打杭州资本。
