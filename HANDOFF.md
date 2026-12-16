@@ -8,7 +8,9 @@
 
 **改法（按 DSH 自己的做法）**：从最新 `v1.0` 切出 `v1.1`，新增 `apps/nexusai-desktop/scripts/windows-directory-installer.cjs`（构建时改 electron-builder NSIS 模板，不改依赖源码）、`scripts/installer.nsh`、`scripts/installer-directories.nsh`；`electron-builder.config.cjs` 关闭改安装目录并挂 `nsis.include`。同目录升级不再运行旧卸载器：新 payload 解压到 `<INSTDIR>.new-<guid>`，旧目录改名 `.old-<guid>`，新目录提升为 `<INSTDIR>`，旧目录用 `\\?\` 前缀删除；失败回滚并保留旧目录。进程检测改成按 `$INSTDIR` 路径匹配全部子进程（含 Electron renderer/GPU/内置 runtime），修掉 PowerShell 5.1 只匹配 1 个进程时 `.Count` 为空的坑。
 
-**验证**：本机已用 Node 22 加载配置、核对 electron-builder 26.15.3 模板替换字符串全部命中；`scripts/ci/install-and-launch-check.ps1` 新增覆盖安装场景（应用运行中静默覆盖、退出码 0、旧 sentinel 消失、超长路径文件存在、无 `.new-*/.old-*` 残留、替换后可启动）。**尚未跑 Windows CI**；`v1.1` 已加入 `.github/workflows/build.yml` 的 push 分支列表，以后在 `v1.1` 开发推送会自动跑全矩阵验收。
+**验证**：run #93 的 `Windows hzzbco (x64, nsis)` 已通过，新增覆盖安装场景全部通过；整体 run 标红只是 macOS runner 未分配 + 重排 job 遇到 GitHub `Internal server error`，Windows 全部 success。`v1.1` 已加入 `.github/workflows/build.yml` 的 push 分支列表，以后在 `v1.1` 开发推送会自动跑全矩阵验收。
+
+**发版 v0.1.34**：品牌 `hzzbco`，架构 `win`。版本 0.1.33 → 0.1.34。macOS job 为 `if: false`，Windows 矩阵只留杭州资本，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.34` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构，并保留 v1.1 自动触发。先推 tag，再推分支。
 
 ## 本次交接（2026-12-16 · 杭州资本 logo 换成白底）
 
