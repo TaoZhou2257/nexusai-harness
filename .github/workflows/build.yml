@@ -23,7 +23,7 @@ name: build
 
 on:
   push:
-    branches: [master, main, v1.0]
+    branches: [master, main, v1.0, v1.1]
     # A tag publishes the release below; branch pushes only produce artifacts.
     tags: ['v*']
   pull_request:
