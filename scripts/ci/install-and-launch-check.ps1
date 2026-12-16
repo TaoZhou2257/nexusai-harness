@@ -148,9 +148,49 @@ try {
     if ($out -notmatch '"launcher":\s*[1-9]') { Show-Evidence 'launcher marker absent' $fresh; throw 'client plugin did not mount (no launcher marker)' }
   } finally { Pop-Location }
   Write-Host 'OK: launcher marker present — host, client and plugin are all wired'
+
+  # ── scenario 2: installing over an existing version ───────────────────────
+  # The field failure: running a newer Setup while an older version is already
+  # installed used to fail with "Failed to uninstall old application files"
+  # unless the user uninstalled first. The app is still running here on purpose,
+  # so this also proves the running-process check shuts it down before the
+  # payload directories are renamed.
+  $sentinel = Join-Path $installDir 'nexusai-old-install-sentinel.txt'
+  Set-Content -LiteralPath $sentinel -Value 'this file belongs to the previous installation' -Encoding utf8
+  Write-Host '== installing over the existing installation (app still running) =='
+  $upgrade = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+  Write-Host "overwrite install exit code: $($upgrade.ExitCode)"
+  if ($upgrade.ExitCode -ne 0) { throw "overwrite install failed with exit code $($upgrade.ExitCode)" }
+  if (-not $script:proc.WaitForExit(15000)) { throw 'overwrite install did not stop the running app' }
   Stop-App
 
-  # ── scenario 2: a stale home must self-heal ───────────────────────────────
+  if (Test-Path -LiteralPath $sentinel) { throw 'previous installation survived the overwrite install' }
+  if (-not (Test-Path -LiteralPath $exe)) { throw 'overwrite install removed the application executable' }
+  # The reason the old per-file rename failed: this path is at or beyond
+  # MAX_PATH on a CI runner. It must exist after staging + directory promotion.
+  $deepFile = Join-Path $installDir 'resources\nexusai-runtime\profile\node_modules\@deepseek-ai\dsh-experimental-inspector\lib\devtools\models\issues_manager\descriptions\selectElementAccessibilityInteractiveContentAttributesSelectDescendant.md'
+  Push-Location $app
+  try {
+    # Node resolves long paths with the \\?\ prefix internally; Windows
+    # PowerShell 5.1's Test-Path does not.
+    node -e 'if (!require("node:fs").existsSync(process.argv[1])) process.exit(1)' $deepFile
+    if ($LASTEXITCODE -ne 0) { throw "deep bundled file missing after overwrite install: $deepFile" }
+  } finally { Pop-Location }
+  $installLeaf = Split-Path $installDir -Leaf
+  $installParent = Split-Path $installDir -Parent
+  $leftovers = @(
+    Get-ChildItem -LiteralPath $installParent -Directory -Filter "$installLeaf.new-*" -ErrorAction SilentlyContinue
+    Get-ChildItem -LiteralPath $installParent -Directory -Filter "$installLeaf.old-*" -ErrorAction SilentlyContinue
+  )
+  if ($leftovers.Count -ne 0) { throw "overwrite install left staging directories behind: $($leftovers.FullName -join ', ')" }
+  Write-Host 'OK: overwrite install replaced the old directory without leaving staging trees'
+
+  $upgraded = Join-Path $tempRoot "nexusai-upgraded-$([guid]::NewGuid().ToString('N').Substring(0,8))"
+  if (-not (Test-AppBoots $upgraded 'after overwrite install')) { Show-Evidence 'upgraded install never reported ready' $upgraded; throw 'overwrite install: the replaced app did not start' }
+  Write-Host 'OK: the replaced installation boots with its bundled runtime'
+  Stop-App
+
+  # ── scenario 3: a stale home must self-heal ───────────────────────────────
   # Reproduces the field report exactly: the home's node_modules junction points
   # at some other directory (an app that moved or was replaced) and the marker is
   # from an older version. The link gets rebuilt rather than becoming fatal.
@@ -175,7 +215,7 @@ try {
   Write-Host 'OK: stale home — runtime came up; node_modules is a directory and the plugin is linked'
   Stop-App
 
-  # ── scenario 3: the junction points at the app's own runtime ──────────────
+  # ── scenario 4: the junction points at the app's own runtime ──────────────
   # This is the field case that cost a reinstall: a home from a previous install
   # whose link targets the app's bundled runtime, plus a stale marker, so the
   # shell rebuilds the link. Rebuilding must not touch the target — a recursive

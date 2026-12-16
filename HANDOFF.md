@@ -2,6 +2,14 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-12-16 · Windows 覆盖安装修复，v1.1 分支）
+
+**问题**：Windows 直接运行新安装包覆盖旧版时报 `Failed to uninstall old application files`，必须先去控制面板卸载。根因是 electron-builder 26.15.3 原版 NSIS 升级流程会以 `--updated` 调用旧卸载器，后者用 `atomicRMDir` 把安装目录里的文件逐个 `Rename` 到 `%TEMP%\nsXXXX.tmp\old-install`。本包 `resources/nexusai-runtime/profile` 的深路径在普通用户名下已接近/超过 260 字符，rename 失败即 abort（退出码 2）。手动卸载不走该分支，所以能卸载后再装。
+
+**改法（按 DSH 自己的做法）**：从最新 `v1.0` 切出 `v1.1`，新增 `apps/nexusai-desktop/scripts/windows-directory-installer.cjs`（构建时改 electron-builder NSIS 模板，不改依赖源码）、`scripts/installer.nsh`、`scripts/installer-directories.nsh`；`electron-builder.config.cjs` 关闭改安装目录并挂 `nsis.include`。同目录升级不再运行旧卸载器：新 payload 解压到 `<INSTDIR>.new-<guid>`，旧目录改名 `.old-<guid>`，新目录提升为 `<INSTDIR>`，旧目录用 `\\?\` 前缀删除；失败回滚并保留旧目录。进程检测改成按 `$INSTDIR` 路径匹配全部子进程（含 Electron renderer/GPU/内置 runtime），修掉 PowerShell 5.1 只匹配 1 个进程时 `.Count` 为空的坑。
+
+**验证**：本机已用 Node 22 加载配置、核对 electron-builder 26.15.3 模板替换字符串全部命中；`scripts/ci/install-and-launch-check.ps1` 新增覆盖安装场景（应用运行中静默覆盖、退出码 0、旧 sentinel 消失、超长路径文件存在、无 `.new-*/.old-*` 残留、替换后可启动）。**尚未跑 Windows CI、未推送**；下一步是本地提交 + 等用户同意后推送触发 Windows 验收。
+
 ## 本次交接（2026-12-16 · 杭州资本 logo 换成白底）
 
 桌面 `杭州的logo素材/hangzhou_capital_white_bg`（白底圆角、红标，无灰边）。`icon-1024.png` 用同目录的 `icon_1024x1024.png`（1024，不再从 512 放大）。`logo.png` 和 `mark.png` 用 `icon_512x512.png`（512 正方形）。侧栏、登录框、空白对话页标志都走这张白底图。`make-icons.mjs` 已重出 `icon.icns` / `icon.ico`。原稿是 `source-white-bg.svg` 和 `source-app-icon.png`，不进安装包。旧的红底图标和 `source-mark.png` 已换掉。

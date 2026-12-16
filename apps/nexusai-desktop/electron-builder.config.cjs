@@ -14,6 +14,16 @@
  */
 const { existsSync, readFileSync } = require('node:fs')
 const { join } = require('node:path')
+const { installWindowsDirectoryInstaller } = require('./scripts/windows-directory-installer.cjs')
+
+// The stock electron-builder update path renames every old file into %TEMP%,
+// which fails on this bundle's deep profile paths (the reported "must uninstall
+// first" Windows upgrade bug). Replace it with directory-level staging and
+// long-path-safe removal before electron-builder reads its NSIS templates.
+// See scripts/windows-directory-installer.cjs and scripts/installer.nsh.
+if (process.platform === 'win32' || process.argv.some(arg => arg === '--win' || arg.startsWith('--win='))) {
+  installWindowsDirectoryInstaller()
+}
 
 // Reuse the Electron that pnpm already installed instead of letting
 // electron-builder download its own copy: one less large download (it matters
@@ -109,8 +119,14 @@ module.exports = {
   nsis: {
     oneClick: false,
     perMachine: false,
-    allowToChangeInstallationDirectory: true,
+    // Fixed installation directory, as in DSH's own installer: an update must
+    // find the previous InstallLocation instead of letting the directory page
+    // move the target while the old tree waits to be replaced.
+    allowToChangeInstallationDirectory: false,
     createDesktopShortcut: true,
     shortcutName: brandName ?? 'NexusAIHarness',
+    // Directory staging, long-path removal and a process check that does not
+    // inherit electron-builder's PowerShell `.Count` bug.
+    include: join(__dirname, 'scripts', 'installer.nsh'),
   },
 }
