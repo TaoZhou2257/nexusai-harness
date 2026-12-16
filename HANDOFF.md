@@ -4,7 +4,9 @@
 
 ## 本次交接（2026-12-16 · 杭州资本 logo 换成白底）
 
-桌面 `杭州的logo素材/hangzhou_capital_white_bg`（白底圆角、红标，无灰边）。`icon-1024.png` 用同目录的 `icon_1024x1024.png`（1024，不再从 512 放大）。`logo.png` 和 `mark.png` 用 `icon_512x512.png`（512 正方形）。侧栏、登录框、空白对话页标志都走这张白底图。`make-icons.mjs` 已重出 `icon.icns` / `icon.ico`。原稿是 `source-white-bg.svg` 和 `source-app-icon.png`，不进安装包。旧的红底图标和 `source-mark.png` 已换掉。没有改版本，没有发版。
+桌面 `杭州的logo素材/hangzhou_capital_white_bg`（白底圆角、红标，无灰边）。`icon-1024.png` 用同目录的 `icon_1024x1024.png`（1024，不再从 512 放大）。`logo.png` 和 `mark.png` 用 `icon_512x512.png`（512 正方形）。侧栏、登录框、空白对话页标志都走这张白底图。`make-icons.mjs` 已重出 `icon.icns` / `icon.ico`。原稿是 `source-white-bg.svg` 和 `source-app-icon.png`，不进安装包。旧的红底图标和 `source-mark.png` 已换掉。
+
+**发版 v0.1.33**：品牌 `hzzbco`，架构 `win`。版本 0.1.32 → 0.1.33。白底红标打进这个 tag。macOS job 为 `if: false`，Windows 矩阵只留杭州资本，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.33` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构。先推 tag，再推分支。
 
 ## 本次交接（2026-12-07 · 新品牌杭州资本 hzzbco）
 
