@@ -10,6 +10,8 @@
 
 **验证**：run #93 的 `Windows hzzbco (x64, nsis)` 已通过，新增覆盖安装场景全部通过；整体 run 标红只是 macOS runner 未分配 + 重排 job 遇到 GitHub `Internal server error`，Windows 全部 success。`v1.1` 已加入 `.github/workflows/build.yml` 的 push 分支列表，以后在 `v1.1` 开发推送会自动跑全矩阵验收。
 
+**发版 v0.1.35**：品牌 `hzzbco`（界面中文名改为「杭资审」，其余品牌素材不变），架构 `win`。版本 0.1.34 → 0.1.35。macOS job 为 `if: false`，Windows 矩阵只留杭州资本，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.35` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构，并保留 v1.1 自动触发。先推 tag，再推分支。
+
 **发版 v0.1.34**：品牌 `hzzbco`，架构 `win`。版本 0.1.33 → 0.1.34。macOS job 为 `if: false`，Windows 矩阵只留杭州资本，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.34` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构，并保留 v1.1 自动触发。先推 tag，再推分支。
 
 ## 本次交接（2026-12-16 · 杭州资本 logo 换成白底）
