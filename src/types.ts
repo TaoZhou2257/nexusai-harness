@@ -156,6 +156,8 @@ export interface Branding {
   readonly heroMarkUrl?: string
   /** Packaged sidebar brand title size override. Absent means the shared 12px. */
   readonly sidebarNameFontSize?: number
+  /** Packaged sidebar version badge text size override. Absent means the shared 6px. */
+  readonly sidebarVersionFontSize?: number
   /** Packaged version-badge tone. Absent means the shared inverted badge. */
   readonly sidebarVersionBadge?: 'light'
 }

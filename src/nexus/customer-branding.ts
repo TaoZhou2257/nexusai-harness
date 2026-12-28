@@ -30,6 +30,8 @@ export interface CustomerBranding {
   readonly heroMarkUrl: string
   /** Sidebar brand title size override (undefined = shared 12px). */
   readonly sidebarNameFontSize?: number
+  /** Sidebar version badge text size override (undefined = shared 6px). */
+  readonly sidebarVersionFontSize?: number
   /** 'light' = white version badge with dark text (undefined = shared inverted badge). */
   readonly sidebarVersionBadge?: 'light'
 }
@@ -115,20 +117,23 @@ async function parseBrandFile(file: string): Promise<CustomerBranding | undefine
     heroHeadline,
     heroMarkUrl: typeof doc.heroMark === 'string' ? await imageDataUrl(join(dir, doc.heroMark)) : '',
     ...(sidebarStyle.nameFontSize === undefined ? {} : { sidebarNameFontSize: sidebarStyle.nameFontSize }),
+    ...(sidebarStyle.versionFontSize === undefined ? {} : { sidebarVersionFontSize: sidebarStyle.versionFontSize }),
     ...(sidebarStyle.versionBadge === undefined ? {} : { sidebarVersionBadge: sidebarStyle.versionBadge }),
   }
 }
 
 /** Optional packaged sidebar styling; malformed entries drop only that override. */
-function parseSidebarStyle(value: unknown): { nameFontSize?: number; versionBadge?: 'light' } {
+function parseSidebarStyle(value: unknown): { nameFontSize?: number; versionFontSize?: number; versionBadge?: 'light' } {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return {}
   const record = value as Record<string, unknown>
-  const nameFontSize = typeof record.nameFontSize === 'number' && Number.isFinite(record.nameFontSize) && record.nameFontSize > 0
-    ? record.nameFontSize
-    : undefined
+  const positiveNumber = (candidate: unknown): number | undefined =>
+    typeof candidate === 'number' && Number.isFinite(candidate) && candidate > 0 ? candidate : undefined
+  const nameFontSize = positiveNumber(record.nameFontSize)
+  const versionFontSize = positiveNumber(record.versionFontSize)
   const versionBadge = record.versionBadge === 'light' ? 'light' as const : undefined
   return {
     ...(nameFontSize === undefined ? {} : { nameFontSize }),
+    ...(versionFontSize === undefined ? {} : { versionFontSize }),
     ...(versionBadge === undefined ? {} : { versionBadge }),
   }
 }

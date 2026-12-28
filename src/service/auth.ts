@@ -216,10 +216,11 @@ export class NexusaiAuthService extends TypertRemoteService {
       }
       // Sidebar typography is packaged app chrome too: only a customer that sets
       // it overrides the shared style, in every sign-in state.
-      if (customer.sidebarNameFontSize !== undefined || customer.sidebarVersionBadge !== undefined) {
+      if (customer.sidebarNameFontSize !== undefined || customer.sidebarVersionFontSize !== undefined || customer.sidebarVersionBadge !== undefined) {
         branding = {
           ...branding,
           ...(customer.sidebarNameFontSize === undefined ? {} : { sidebarNameFontSize: customer.sidebarNameFontSize }),
+          ...(customer.sidebarVersionFontSize === undefined ? {} : { sidebarVersionFontSize: customer.sidebarVersionFontSize }),
           ...(customer.sidebarVersionBadge === undefined ? {} : { sidebarVersionBadge: customer.sidebarVersionBadge }),
         }
       }

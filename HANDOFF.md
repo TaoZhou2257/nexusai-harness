@@ -4,10 +4,10 @@
 
 ## 本次交接（2026-12-28 · 审源润泽侧栏标题字号 +1、版本号白底黑字，仅审源润泽）
 
-- `apps/nexusai-desktop/branding/shenyuanrunze/brand.json` 新增 `sidebarStyle: { nameFontSize: 13, versionBadge: "light" }`；其他品牌 `brand.json` 未动。
-- `src/nexus/customer-branding.ts` 解析该可选字段（非法值忽略），`NexusaiAuthService.getBranding` 在客户品牌存在时把它合入 `Branding`（登录前后都生效，仅该客户构建会设置），`Branding` / `BrandingFace` 增加可选字段。
-- `client/NexusaiBrand.tsx` 按收到的字段渲染：有版本号时标题 `12px → 13px`、版本徽标白底 `#FFFFFF` 黑字 `#000000`；没有该字段的其他品牌保持原样（没有版本号时的单行标题按同一偏移 17px → 18px）。
-- 本地验证：`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过；用 esbuild 打包读取三品牌 `brand.json`，只有 `shenyuanrunze` 得到 `sidebarNameFontSize=13` / `sidebarVersionBadge=light`，`isafeways`、`hzzbco` 均无字段，非法字段被忽略；`prepare-runtime.mjs --customer=shenyuanrunze --skip-primary-runtime` 组合通过，profile 内的 `brand.json` 已含新字段。尝试启动本机 Electron 做界面复核时二进制被系统 `SIGKILL`（连 `electron --version` 也如此，环境问题），未完成真机截图。
+- `apps/nexusai-desktop/branding/shenyuanrunze/brand.json` 的 `sidebarStyle`：`nameFontSize: 16`（标题 16px）、`versionFontSize: 13`（版本徽标至少 13px，字号 13px）、`versionBadge: "light"`（白底 `#FFFFFF` 黑字 `#000000`）；其他品牌 `brand.json` 未动。
+- `src/nexus/customer-branding.ts` 解析 `sidebarStyle`（非法值忽略），`NexusaiAuthService.getBranding` 在客户品牌存在时把字段合入 `Branding`（登录前后都生效，仅该客户构建会设置），`Branding` / `BrandingFace` 增加可选字段 `sidebarNameFontSize`、`sidebarVersionFontSize`、`sidebarVersionBadge`。
+- `client/NexusaiBrand.tsx` 按收到的字段渲染：有版本号时标题 `16px`、版本徽标 `13px` 字号（高度 16px、行高 16px，白底黑字）；其他品牌没有这些字段，保持默认 12px 标题 + 6px 深色徽标。因两行加高，只在 `shenyuanrunze` 的组件带 `.nexusai-sidebar-brand-expanded` 标记，并用 `:has()` 把外层 `_brandName` / `_brandIdentity` 的固定 24px 高度改为 `auto`，其他品牌不受影响。
+- 本地验证（最新改动）：`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过；用 esbuild 打包读取三品牌 `brand.json`，只有 `shenyuanrunze` 得到 `sidebarNameFontSize=16` / `sidebarVersionFontSize=13` / `sidebarVersionBadge=light`，`isafeways`、`hzzbco` 均无字段。`prepare-runtime.mjs --customer=shenyuanrunze --skip-primary-runtime` 组合通过，`build/profile/branding/brand.json` 已含 `nameFontSize: 16` / `versionFontSize: 13` / `versionBadge: "light"`。本机 Electron 二进制启动被系统 `SIGKILL`，未做真机截图。
 - **发版 v0.1.38**：品牌 `syrz`（目录 `shenyuanrunze`，审源润泽），架构 `win`。版本 0.1.37 → 0.1.38。macOS job 为 `if: false`，Windows 矩阵只留审源润泽，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.38` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构，并保留 v1.1 自动触发。先推 tag，再推分支。
 
 ## 本次交接（2026-12-28 · 审源润泽新 logo + 内置「审卫明」预设与 6 个技能）

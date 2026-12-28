@@ -6,7 +6,8 @@
   "ico": "icon.ico",
   "heroMark": "mark.png",
   "sidebarStyle": {
-    "nameFontSize": 13,
+    "nameFontSize": 16,
+    "versionFontSize": 13,
     "versionBadge": "light"
   },
   "artifactPrefix": "ShenYuanRunZe",

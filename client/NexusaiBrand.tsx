@@ -107,6 +107,16 @@ function NexusaiDefaultMark({ size }: { size: number }): ReactNode {
   )
 }
 
+/**
+ * Let a brand's taller two-line lockup grow the shell's fixed 24px brand slot.
+ * Scoped to the marker rendered only when a customer configures larger sizes,
+ * so every other brand keeps the shell's default measurements.
+ */
+const EXPANDED_BRAND_CSS = `
+[class*="_brandName"]:has(.nexusai-sidebar-brand-expanded) { height: auto; line-height: normal; }
+[class*="_brandIdentity"]:has(.nexusai-sidebar-brand-expanded) { height: auto; }
+`
+
 /** The brand name beside the mark, with the version underneath: the platform's
  * `about.version` when the server answers, else dsh's own build string. */
 export function NexusaiBrandName({ auth }: { auth?: NexusaiAuthOps }): ReactNode {
@@ -116,28 +126,41 @@ export function NexusaiBrandName({ auth }: { auth?: NexusaiAuthOps }): ReactNode
   // build string is the fallback when the server cannot be reached.
   const version = (branding?.version ?? '').trim() || (branding?.dshVersion ?? '').trim()
   const nameFontSize = branding?.sidebarNameFontSize
+  const versionFontSize = branding?.sidebarVersionFontSize
   const lightBadge = branding?.sidebarVersionBadge === 'light'
+  const expanded = nameFontSize !== undefined || versionFontSize !== undefined
   if (version === '') {
-    return <span style={{ fontSize: nameFontSize === undefined ? 17 : nameFontSize + 5, letterSpacing: 0, whiteSpace: 'nowrap' }}>{name}</span>
+    return <span style={{ fontSize: nameFontSize === undefined ? 17 : Math.max(17, nameFontSize), letterSpacing: 0, whiteSpace: 'nowrap' }}>{name}</span>
   }
+  const titleSize = nameFontSize ?? 12
+  const titleLineHeight = nameFontSize === undefined ? 13 : Math.round(nameFontSize * 1.15)
+  const badgeFontSize = versionFontSize ?? 6
+  const badgeHeight = versionFontSize === undefined ? 10 : Math.max(14, Math.round(versionFontSize * 1.25))
+  const badgePadding = versionFontSize === undefined ? '0 3px' : `0 ${Math.max(3, Math.round(versionFontSize * 0.3))}px`
   return (
-    <span style={{ flex: 'none', display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 1, height: 24, whiteSpace: 'nowrap' }}>
-      <span style={{ fontSize: nameFontSize ?? 12, lineHeight: '13px', letterSpacing: 0 }}>{name}</span>
-      <span style={{
-        flex: 'none',
-        display: 'inline-flex',
-        alignItems: 'center',
-        height: 10,
-        padding: '0 3px',
-        borderRadius: 2,
-        color: lightBadge ? '#000000' : 'var(--dsw-alias-label-primary-inverted)',
-        background: lightBadge ? '#FFFFFF' : 'var(--dsw-alias-label-primary)',
-        fontFamily: 'var(--ds-font-family-code)',
-        fontSize: 6,
-        fontWeight: 500,
-        lineHeight: '10px',
-        whiteSpace: 'nowrap',
-      }}>{version}</span>
-    </span>
+    <>
+      {expanded && <style>{EXPANDED_BRAND_CSS}</style>}
+      <span
+        className={expanded ? 'nexusai-sidebar-brand-expanded' : undefined}
+        style={{ flex: 'none', display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: expanded ? 2 : 1, height: expanded ? 'auto' : 24, whiteSpace: 'nowrap' }}
+      >
+        <span style={{ fontSize: titleSize, lineHeight: `${titleLineHeight}px`, letterSpacing: 0 }}>{name}</span>
+        <span style={{
+          flex: 'none',
+          display: 'inline-flex',
+          alignItems: 'center',
+          height: badgeHeight,
+          padding: badgePadding,
+          borderRadius: 2,
+          color: lightBadge ? '#000000' : 'var(--dsw-alias-label-primary-inverted)',
+          background: lightBadge ? '#FFFFFF' : 'var(--dsw-alias-label-primary)',
+          fontFamily: 'var(--ds-font-family-code)',
+          fontSize: badgeFontSize,
+          fontWeight: 500,
+          lineHeight: `${badgeHeight}px`,
+          whiteSpace: 'nowrap',
+        }}>{version}</span>
+      </span>
+    </>
   )
 }
