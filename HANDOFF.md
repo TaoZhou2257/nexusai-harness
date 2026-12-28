@@ -8,7 +8,7 @@
 - `src/nexus/customer-branding.ts` 解析该可选字段（非法值忽略），`NexusaiAuthService.getBranding` 在客户品牌存在时把它合入 `Branding`（登录前后都生效，仅该客户构建会设置），`Branding` / `BrandingFace` 增加可选字段。
 - `client/NexusaiBrand.tsx` 按收到的字段渲染：有版本号时标题 `12px → 13px`、版本徽标白底 `#FFFFFF` 黑字 `#000000`；没有该字段的其他品牌保持原样（没有版本号时的单行标题按同一偏移 17px → 18px）。
 - 本地验证：`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过；用 esbuild 打包读取三品牌 `brand.json`，只有 `shenyuanrunze` 得到 `sidebarNameFontSize=13` / `sidebarVersionBadge=light`，`isafeways`、`hzzbco` 均无字段，非法字段被忽略；`prepare-runtime.mjs --customer=shenyuanrunze --skip-primary-runtime` 组合通过，profile 内的 `brand.json` 已含新字段。尝试启动本机 Electron 做界面复核时二进制被系统 `SIGKILL`（连 `electron --version` 也如此，环境问题），未完成真机截图。
-- **状态**：本地改动，未改版本号、未推送、未发版。
+- **发版 v0.1.38**：品牌 `syrz`（目录 `shenyuanrunze`，审源润泽），架构 `win`。版本 0.1.37 → 0.1.38。macOS job 为 `if: false`，Windows 矩阵只留审源润泽，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.38` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构，并保留 v1.1 自动触发。先推 tag，再推分支。
 
 ## 本次交接（2026-12-28 · 审源润泽新 logo + 内置「审卫明」预设与 6 个技能）
 
