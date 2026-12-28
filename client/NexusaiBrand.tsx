@@ -39,14 +39,21 @@ export function invalidateBranding(): void {
   for (const reload of reloads) reload()
 }
 
-export function useBranding(auth: NexusaiAuthOps | undefined): BrandingFace | undefined {
-  const [branding, setBranding] = useState<BrandingFace | undefined>(cached)
+/** Shared brand payload plus whether the first lookup has settled. */
+export interface BrandingState {
+  readonly branding: BrandingFace | undefined
+  /** False only before the first fetch settles, so slots can avoid a placeholder flash. */
+  readonly settled: boolean
+}
+
+export function useBrandingState(auth: NexusaiAuthOps | undefined): BrandingState {
+  const [state, setState] = useState<BrandingState>(() => ({ branding: cached, settled: cached !== undefined }))
   useEffect(() => {
     if (auth === undefined) return undefined
     let live = true
     const load = (): void => {
       if (cached !== undefined) {
-        setBranding(cached)
+        if (live) setState({ branding: cached, settled: true })
         return
       }
       inFlight ??= auth.getBranding().then(info => {
@@ -56,7 +63,10 @@ export function useBranding(auth: NexusaiAuthOps | undefined): BrandingFace | un
         cached = undefined
         return undefined
       }).finally(() => { inFlight = undefined })
-      void inFlight.then(info => { if (live && info !== undefined) setBranding(info) })
+      void inFlight.then(info => {
+        if (!live) return
+        setState(previous => ({ branding: info ?? previous.branding, settled: true }))
+      })
     }
     load()
     reloads.add(load)
@@ -65,14 +75,22 @@ export function useBranding(auth: NexusaiAuthOps | undefined): BrandingFace | un
       reloads.delete(load)
     }
   }, [auth])
-  return branding
+  const settled = state.settled || auth === undefined || cached !== undefined
+  return { branding: state.branding ?? cached, settled }
+}
+
+export function useBranding(auth: NexusaiAuthOps | undefined): BrandingFace | undefined {
+  return useBrandingState(auth).branding
 }
 
 /** The 24px square mark: the server's square logo, else our own toolbox glyph. */
 export function NexusaiBrandMark({ size = 24, auth }: { size?: number; auth?: NexusaiAuthOps }): ReactNode {
-  const branding = useBranding(auth)
+  const { branding, settled } = useBrandingState(auth)
   const markUrl = (branding?.markUrl ?? '').trim()
   const [broken, setBroken] = useState(false)
+  // Keep the 24px slot while the first lookup is in flight instead of flashing
+  // the generic mark before a branded build swaps in its own.
+  if (!settled) return <span style={{ display: 'block', width: size, height: size }} aria-hidden="true" />
   if (markUrl !== '' && !broken) {
     return (
       <img
@@ -120,7 +138,11 @@ const EXPANDED_BRAND_CSS = `
 /** The brand name beside the mark, with the version underneath: the platform's
  * `about.version` when the server answers, else dsh's own build string. */
 export function NexusaiBrandName({ auth }: { auth?: NexusaiAuthOps }): ReactNode {
-  const branding = useBranding(auth)
+  const { branding, settled } = useBrandingState(auth)
+  // First paint before the brand lookup settles: draw nothing rather than the
+  // default "NexusAI DSH" placeholder, which otherwise flashes before the
+  // packaged customer brand arrives.
+  if (!settled) return null
   const name = (branding?.name ?? '').trim() || DEFAULT_NAME
   // The platform's own version first (the one the login dialog shows); dsh's
   // build string is the fallback when the server cannot be reached.

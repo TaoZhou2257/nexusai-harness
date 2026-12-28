@@ -2,6 +2,12 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-12-28 · 修复启动时闪现默认品牌占位）
+
+- 现象：启动时先闪一下 `NexusAI DSH` 再变成客户品牌；原因是 `client/NexusaiBrand.tsx` 的 `useBranding()` 在首次 `getBranding()` 返回前 `branding === undefined`，侧栏标题回退到 `DEFAULT_NAME = 'NexusAI DSH'`，标记回退到默认 SVG；`client/NexusaiHero.tsx` 也会先渲染默认图标/文案。
+- 修复：`NexusaiBrand.tsx` 新增 `useBrandingState()` 返回 `{ branding, settled }`；首次请求未返回前，`NexusaiBrandName` 渲染 `null`，`NexusaiBrandMark` 渲染同尺寸空占位；`NexusaiHeroMark` 渲染同尺寸空占位，并把文案/版本 DOM 补丁推迟到 `settled` 之后。请求失败或无 `auth` 时仍按原逻辑显示默认品牌。只改首帧时序，不改任何品牌样式/数据。
+- 本地验证：`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过；本机 Electron 二进制仍被系统 `SIGKILL`，未做界面截图复核。
+
 ## 本次交接（2026-12-28 · 审源润泽侧栏标题字号 +1、版本号白底黑字，仅审源润泽）
 
 - `apps/nexusai-desktop/branding/shenyuanrunze/brand.json` 的 `sidebarStyle`：`nameFontSize: 16`（标题 16px）、`versionFontSize: 13`（版本徽标至少 13px，字号 13px）、`versionBadge: "light"`（白底 `#FFFFFF` 黑字 `#000000`）；其他品牌 `brand.json` 未动。

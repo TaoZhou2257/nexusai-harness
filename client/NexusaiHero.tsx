@@ -19,7 +19,7 @@
  */
 import { useEffect, type ReactNode } from 'react'
 import markUrl from './assets/icon-mark-128.png'
-import { useBranding } from './NexusaiBrand'
+import { useBrandingState } from './NexusaiBrand'
 import type { NexusaiAuthOps } from './face'
 
 /** The headline shown instead of dsh's "探索未至之境", unless a customer sets its own. */
@@ -53,17 +53,24 @@ function patchHeroText(headline: string, version: string): void {
 
 /** The app mark in dsh's hero slot; also owns the text patch for as long as it is mounted. */
 export function NexusaiHeroMark({ size = 34, auth }: { size?: number, auth?: NexusaiAuthOps }): ReactNode {
-  const branding = useBranding(auth)
+  const { branding, settled } = useBrandingState(auth)
   const version = badgeText((branding?.version ?? '').trim() || (branding?.dshVersion ?? '').trim())
   const headline = (branding?.heroHeadline ?? '').trim() || DEFAULT_HEADLINE
   const glyph = (branding?.heroMarkUrl ?? '').trim() || markUrl
 
   useEffect(() => {
+    // Wait for the brand lookup before writing the fallback headline/version,
+    // so the generic copy does not flash before a customer's copy arrives.
+    if (!settled) return undefined
     patchHeroText(headline, version)
     const observer = new MutationObserver(() => { patchHeroText(headline, version) })
     observer.observe(document.body, { childList: true, subtree: true, characterData: true })
     return () => { observer.disconnect() }
-  }, [headline, version])
+  }, [settled, headline, version])
+
+  // Reserve the glyph box until the first lookup settles, avoiding a flash of
+  // the generic mark before the packaged one arrives.
+  if (!settled) return <span style={{ display: 'block', width: size, height: size }} aria-hidden="true" />
 
   return (
     <img
