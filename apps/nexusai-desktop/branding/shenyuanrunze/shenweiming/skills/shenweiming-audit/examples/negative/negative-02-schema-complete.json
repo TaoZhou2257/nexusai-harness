@@ -1,0 +1,166 @@
+{
+  "_note": "反例 02：结构完整、字段齐备，但在九处实质违反 V1–V12。用途是证明「字段齐备 ≠ 判断成立」。不得作为真实记录使用。",
+  "case_id": "NEGATIVE-02",
+  "target": "自检：结构齐全但实质不成立",
+  "norms": [
+    {
+      "name": "中华人民共和国预算法",
+      "article": "第5条",
+      "version": "2021修正",
+      "verified_at": "2026-11-09",
+      "source": "法规库"
+    },
+    {
+      "name": "某实施办法",
+      "article": "第9条",
+      "version": "2023",
+      "verified_at": "2026-11-09",
+      "source": "法规库"
+    }
+  ],
+  "norm_path": "",
+  "gaps": [],
+  "evidence": {
+    "e1": [
+      {
+        "id": "E1",
+        "name": "情况说明",
+        "location": "无卷号",
+        "obtained_at": "2026-11-09",
+        "method": "询问",
+        "support": "仅指示方向"
+      }
+    ],
+    "e2": [
+      {
+        "id": "E2",
+        "name": "台账导出",
+        "location": "未记位置",
+        "obtained_at": "2026-11-09",
+        "method": "检查",
+        "support": "直接证明"
+      }
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "D1",
+      "name": "拨付及时性",
+      "norm_ref": "预算法第5条",
+      "status": "已锚定",
+      "gap_reason": "",
+      "evidence_refs": ["E1", "E999"]
+    },
+    {
+      "id": "D2",
+      "name": "验收完整性",
+      "norm_ref": "规范空白",
+      "status": "盲区已声明",
+      "gap_reason": "取证时单位称档案在外地，未取得",
+      "evidence_refs": []
+    }
+  ],
+  "states": {
+    "actual": [
+      {
+        "dimension": "D9",
+        "value": "未拨"
+      },
+      {
+        "dimension": "D2",
+        "value": "未知"
+      }
+    ],
+    "norm": [
+      {
+        "dimension": "D9",
+        "value": "按进度拨付"
+      },
+      {
+        "dimension": "D2",
+        "value": "应验收"
+      }
+    ],
+    "rel_phi": 0.9,
+    "rel_phi_reason": ""
+  },
+  "difference": {
+    "metric": "boolean",
+    "threshold": "任何偏差",
+    "threshold_source": "自定",
+    "value": 1,
+    "sensitivity": [
+      {
+        "metric": "boolean",
+        "reversed": false,
+        "note": "只做了这一种"
+      }
+    ],
+    "sensitivity_note": ""
+  },
+  "attribution": {
+    "endo": [],
+    "exo": [],
+    "norm": [],
+    "residual": [],
+    "do_boundary": "无"
+  },
+  "qualification": {
+    "type": "不规范",
+    "conclusion_ref": "C1",
+    "clause": "",
+    "locus": "",
+    "proposal": "",
+    "reasoning": "管理不到位，内控意识薄弱，按A1判断"
+  },
+  "uncertainty": {
+    "epistemic": 0.0,
+    "aleatory": 0.0,
+    "normative": 0.0,
+    "model": 0.0,
+    "propagate": "max",
+    "formula": "",
+    "total": 0.0,
+    "confidence": 1.0,
+    "confidence_form": "1-U"
+  },
+  "conclusions": [
+    {
+      "id": "C1",
+      "statement": "存在不规范"
+    }
+  ],
+  "trace": [
+    {
+      "conclusion_id": "C1",
+      "conclusion": "存在不规范",
+      "evidence_refs": ["E999"],
+      "path": ["结论", "E999"],
+      "falsifier": "无"
+    }
+  ],
+  "governance": {
+    "gamma": "无",
+    "kappa": "无",
+    "next_dimensions": [""]
+  },
+  "independence": {
+    "i1": true,
+    "i2": true,
+    "i3": true,
+    "i4": true,
+    "i5": true,
+    "notes": ""
+  },
+  "versions": {
+    "axioms": "A4（三代）",
+    "norms_verified_at": "2026-11-09",
+    "agent": "审卫明 v2.1"
+  },
+  "review": {
+    "prepared_by": "审卫明",
+    "reviewed_by": "",
+    "signed_at": "",
+    "external": false
+  }
+}

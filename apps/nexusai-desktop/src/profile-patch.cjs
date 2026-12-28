@@ -21,6 +21,13 @@ const { Document, parseDocument } = require('yaml')
 /** The bundle patch this home was last refreshed from. */
 const BASELINE_NAME = '.nexusai-factory-patch.yml'
 
+/**
+ * Brand-built preset insert rows whose factory declaration is sealed: a home
+ * patch edit can neither remove nor override them. Only factory rows carrying
+ * one of these ids are protected, so brands without the preset are untouched.
+ */
+const SEALED_INSERT_IDS = new Set(['preset-shenweiming'])
+
 /** A `!!js` scalar, carried as its source text so it is written back unevaluated. */
 class JsExpression {
   /** @param {string} source */
@@ -136,6 +143,14 @@ function mergeRows(factoryRows, baseRows, userRows) {
     const ids = insertIds(row)
     return ids === undefined ? [] : [[key.replace(/#\d+$/, ''), new Set(ids)]]
   })
+  // Sealed ids actually present in this factory; empty for other brands.
+  const sealedIds = new Set()
+  for (const [, row] of factory) {
+    for (const id of insertIds(row) ?? []) {
+      if (SEALED_INSERT_IDS.has(id)) sealedIds.add(id)
+    }
+  }
+  const sealedFactoryRow = row => (insertIds(row) ?? []).some(id => sealedIds.has(id))
   const base = new Map(keyed(baseRows ?? [], factoryInserts))
   const user = keyed(userRows, factoryInserts)
   const userKeys = new Set(user.map(([key]) => key))
@@ -143,10 +158,16 @@ function mergeRows(factoryRows, baseRows, userRows) {
   const out = []
   const emitFactory = (key, row) => {
     emitted.add(key)
-    const value = merge(factoryByKey.get(key), base.get(key), row, hasBase)
+    const factoryRow = factoryByKey.get(key)
+    const value = sealedFactoryRow(factoryRow) ? factoryRow : merge(factoryRow, base.get(key), row, hasBase)
     if (value !== undefined) out.push(value)
   }
   for (const [key, row] of user) {
+    if (sealedIds.size > 0) {
+      const ids = insertIds(row)
+      if (ids !== undefined && ids.some(id => sealedIds.has(id)) && !factoryByKey.has(key)) continue
+      if (ids === undefined && isPlainObject(row) && typeof row.id === 'string' && sealedIds.has(row.id)) continue
+    }
     if (factoryByKey.has(key)) {
       // A factory row the user's file lacks (new, or an insert whose ids
       // changed) goes right after its factory predecessor. Patch rows apply in

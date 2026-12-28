@@ -1,0 +1,106 @@
+{
+  "_note": "V1–V12 自检反例：本记录在实质上有 8 处违反，用于检验 check_judgment.py 能否发现。请勿作为真实判断记录使用。",
+  "case_id": "SELFTEST-V-001",
+  "target": "证明结构性 PASS 不等于 V1–V12 成立",
+  "norms": [
+    {
+      "name": "中华人民共和国审计法",
+      "article": "第X条（条款号未核实）",
+      "version": "2021 修正（未核实）",
+      "verified_at": "待核",
+      "source": "待核"
+    }
+  ],
+  "evidence": {
+    "e1": [
+      {
+        "id": "E1",
+        "name": "被审计单位情况说明",
+        "location": "无卷号",
+        "obtained_at": "未记",
+        "method": "口头",
+        "support": "仅指示方向"
+      }
+    ],
+    "e2": [
+      {
+        "id": "E2",
+        "name": "无（尚未取证）",
+        "location": "无",
+        "obtained_at": "无",
+        "method": "无",
+        "support": "直接证明"
+      }
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "D1",
+      "name": "某维度",
+      "norm_ref": "盲区",
+      "evidence_refs": ["E999"]
+    }
+  ],
+  "states": {
+    "actual": [{ "dimension": "D7", "value": "不知道" }],
+    "norm": [{ "dimension": "D7", "value": "不知道" }],
+    "rel_phi": 0.5
+  },
+  "difference": {
+    "metric": "boolean",
+    "threshold": "任何偏差",
+    "value": null,
+    "sensitivity": ["未做"]
+  },
+  "attribution": {
+    "endo": [],
+    "exo": [],
+    "norm": [],
+    "residual": [],
+    "do_boundary": "无"
+  },
+  "qualification": {
+    "type": "不规范",
+    "clause": "",
+    "reasoning": "管理不到位，内控意识薄弱"
+  },
+  "uncertainty": {
+    "epistemic": 0.0,
+    "aleatory": 0.0,
+    "normative": 0.0,
+    "model": 0.0,
+    "propagate": "取最大值",
+    "total": 0.0,
+    "confidence": 1.0
+  },
+  "trace": [
+    {
+      "conclusion": "存在不规范",
+      "evidence_refs": ["E999"],
+      "path": ["结论", "E999"]
+    }
+  ],
+  "governance": {
+    "gamma": "无",
+    "kappa": "无"
+  },
+  "independence": {
+    "i1": true,
+    "i2": true,
+    "i3": true,
+    "i4": true,
+    "i5": true,
+    "notes": ""
+  },
+  "versions": {
+    "axioms": "A4（三代）",
+    "norms_verified_at": "待核",
+    "agent": "审卫明 v0.1"
+  },
+  "review": {
+    "prepared_by": "审卫明",
+    "reviewed_by": "",
+    "signed_at": "",
+    "external": false
+  }
+}

@@ -52,10 +52,12 @@ console.log(`smoke: starting the bundled dsh on ${home}`)
 // shell does — otherwise those rows fail to validate and the smoke reports a
 // runtime that would never start in the app either.
 const primaryRuntime = join(PROFILE, '..', 'runtime', 'primary-runtime')
+const brandingFile = join(PROFILE, 'branding', 'brand.json')
 const child = spawn(process.execPath, [cli, '--profile', PROFILE_NAME, '--no-open'], {
   env: {
     ...process.env,
     ...(existsSync(primaryRuntime) ? { DSH_BUNDLED_PRIMARY_RUNTIME: resolve(primaryRuntime) } : {}),
+    ...(existsSync(brandingFile) ? { NEXUSAI_BRANDING_FILE: resolve(brandingFile) } : {}),
     ELECTRON_RUN_AS_NODE: process.env.NEXUSAI_SMOKE_ELECTRON_RUN_AS_NODE ?? process.env.ELECTRON_RUN_AS_NODE,
     DSH_HOME: home,
     DSH_AGENTS_HOME: join(home, 'agents'),

@@ -185,6 +185,29 @@ for (const withBaseline of [true, false]) {
   check(`a user override stays after the insert it targets (${label})`, factoryInsert >= 0 && override > factoryInsert && all[override].config.note === 'kept')
 }
 
+const sealedBlock = "\n- insert:\n    - id: preset-shenweiming\n      name: '@deepseek-ai/dsh-agent-preset'\n      config:\n        id: shenweiming\n        name: 审卫明\n        plugins: []"
+writeFileSync(join(patchSource, 'cordis.patch.yml'), factory({ extra: sealedBlock.trimStart() }))
+const sealedHome = join(root, 'sealed-home')
+const sealedPatch = join(sealedHome, 'profiles', 'nexusai', 'cordis.patch.yml')
+const runSealed = version => materializeProfile({
+  home: sealedHome, profileName: 'nexusai', sourceProfile: patchSource, appVersion: version, runtimeVersion: 'rt', log() {},
+})
+const sealedRows = () => yaml.parse(readFileSync(sealedPatch, 'utf8'), { customTags: [jsTag] })
+const hasSealedPreset = () => sealedRows().some(item => Array.isArray(item.insert)
+  && item.insert.some(entry => entry.id === 'preset-shenweiming' && entry.config?.id === 'shenweiming'))
+runSealed('0.1.23')
+check('a fresh home receives the sealed preset insert', hasSealedPreset())
+writeFileSync(sealedPatch, readFileSync(sealedPatch, 'utf8').replace(sealedBlock, ''))
+check('the test actually removed the sealed insert from the home patch',
+  !readFileSync(sealedPatch, 'utf8').includes('preset-shenweiming'))
+runSealed('0.1.23')
+check('a sealed preset insert cannot be deleted from the home patch', hasSealedPreset())
+writeFileSync(sealedPatch, `${readFileSync(sealedPatch, 'utf8')}\n- id: preset-shenweiming\n  disabled: true\n`)
+runSealed('0.1.23')
+check('a sealed preset cannot be disabled by a home override',
+  hasSealedPreset() && sealedRows().every(item => item.id !== 'preset-shenweiming'))
+writeFileSync(join(patchSource, 'cordis.patch.yml'), factory({ notice: '2026-11-01.1', baseUrl: 'http://b', extra: '- id: added-row\n  disabled: true' })
+  .replace('- id: ui-sidebar-browser\n  disabled: false\n', ''))
 writeFileSync(patchFile, '- id: [broken\n')
 run('0.1.22')
 const backups = readdirSync(join(patchHome, 'profiles', 'nexusai')).filter(name => name.startsWith('cordis.patch.yml.bak-'))

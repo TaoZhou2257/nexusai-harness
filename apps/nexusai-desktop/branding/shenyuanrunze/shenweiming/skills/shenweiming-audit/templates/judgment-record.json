@@ -1,0 +1,149 @@
+{
+  "_note": "审卫明判断记录模板 v1.2。每一格必须有值；不适用也要写理由。填完跑 scripts/check_judgment.py。字段与 V 编号的对应见 SKILL.md §3。propagate=declared 时须填 declared_signed_by（复核人），否则检查器报 [V7]。",
+  "case_id": "",
+  "target": "",
+  "norms": [
+    {
+      "name": "",
+      "article": "",
+      "version": "",
+      "verified_at": "",
+      "source": ""
+    }
+  ],
+  "norm_path": "制度空白",
+  "gaps": [
+    {
+      "subject": "",
+      "reason": ""
+    }
+  ],
+  "evidence": {
+    "e1": [
+      {
+        "id": "",
+        "name": "",
+        "location": "",
+        "obtained_at": "",
+        "method": "",
+        "support": "仅指示方向"
+      }
+    ],
+    "e2": [
+      {
+        "id": "",
+        "name": "",
+        "location": "",
+        "obtained_at": "",
+        "method": "",
+        "support": "直接证明"
+      }
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "D1",
+      "name": "",
+      "norm_ref": "",
+      "status": "已锚定",
+      "gap_reason": "",
+      "evidence_refs": []
+    }
+  ],
+  "states": {
+    "actual": [
+      {
+        "dimension": "D1",
+        "value": ""
+      }
+    ],
+    "norm": [
+      {
+        "dimension": "D1",
+        "value": ""
+      }
+    ],
+    "rel_phi": 0.0,
+    "rel_phi_reason": ""
+  },
+  "difference": {
+    "metric": "boolean",
+    "threshold": "",
+    "threshold_source": "",
+    "value": null,
+    "sensitivity": [
+      {
+        "metric": "boolean",
+        "reversed": false,
+        "note": ""
+      }
+    ],
+    "sensitivity_note": ""
+  },
+  "attribution": {
+    "endo": [],
+    "exo": [],
+    "norm": [],
+    "residual": [],
+    "do_boundary": ""
+  },
+  "qualification": {
+    "type": "制度空白",
+    "conclusion_ref": "C1",
+    "clause": "",
+    "locus": "",
+    "proposal": "",
+    "reasoning": ""
+  },
+  "uncertainty": {
+    "epistemic": 0.0,
+    "aleatory": 0.0,
+    "normative": 0.0,
+    "model": 0.0,
+    "propagate": "max",
+    "formula": "",
+    "declared_signed_by": null,
+    "total": 0.0,
+    "confidence": 1.0,
+    "confidence_form": "1-U"
+  },
+  "conclusions": [
+    {
+      "id": "C1",
+      "statement": ""
+    }
+  ],
+  "trace": [
+    {
+      "conclusion_id": "C1",
+      "conclusion": "",
+      "evidence_refs": [],
+      "path": ["结论", "中间判断", "证据"],
+      "falsifier": ""
+    }
+  ],
+  "governance": {
+    "gamma": "",
+    "kappa": "",
+    "next_dimensions": [""]
+  },
+  "independence": {
+    "i1": false,
+    "i2": false,
+    "i3": false,
+    "i4": false,
+    "i5": false,
+    "notes": ""
+  },
+  "versions": {
+    "axioms": "",
+    "norms_verified_at": "",
+    "agent": ""
+  },
+  "review": {
+    "prepared_by": "",
+    "reviewed_by": "",
+    "signed_at": "",
+    "external": false
+  }
+}

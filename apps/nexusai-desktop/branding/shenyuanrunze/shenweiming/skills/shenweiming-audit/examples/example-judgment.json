@@ -1,0 +1,148 @@
+{
+  "_note": "示例记录（违规路径）。非真实审计项目；条款号用 XX 占位，引用前必须补核。",
+  "case_id": "EXAMPLE-001",
+  "target": "示例：某专项资金滞留",
+  "norms": [
+    {
+      "name": "中华人民共和国预算法",
+      "article": "第XX条",
+      "version": "2021修正",
+      "verified_at": "待核",
+      "source": "待核"
+    }
+  ],
+  "norm_path": "",
+  "gaps": [],
+  "evidence": {
+    "e1": [
+      {
+        "id": "E1-01",
+        "name": "资金分配文件",
+        "location": "示例项目档案",
+        "obtained_at": "2026-11-09",
+        "method": "调阅",
+        "support": "仅指示方向"
+      }
+    ],
+    "e2": [
+      {
+        "id": "E2-01",
+        "name": "拨付凭证",
+        "location": "示例项目档案",
+        "obtained_at": "2026-11-09",
+        "method": "检查",
+        "support": "直接证明"
+      }
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "D1",
+      "name": "拨付及时性",
+      "norm_ref": "预算法第XX条",
+      "status": "已锚定",
+      "gap_reason": "",
+      "evidence_refs": ["E2-01"]
+    }
+  ],
+  "states": {
+    "actual": [
+      {
+        "dimension": "D1",
+        "value": "应拨未拨"
+      }
+    ],
+    "norm": [
+      {
+        "dimension": "D1",
+        "value": "按进度拨付"
+      }
+    ],
+    "rel_phi": 0.8,
+    "rel_phi_reason": "单一条款、表述明确，仅条号待核"
+  },
+  "difference": {
+    "metric": "boolean",
+    "threshold": "应拨未拨即为差异",
+    "threshold_source": "预算法第XX条要求按进度拨付；逾期未拨即构成布尔差异（阈值来自条款本身，非自设）",
+    "value": 1,
+    "sensitivity": [
+      {
+        "metric": "boolean",
+        "reversed": false,
+        "note": "主判据：是/否二元合规"
+      },
+      {
+        "metric": "L1",
+        "reversed": false,
+        "note": "按项计偏差，结论不变"
+      }
+    ],
+    "sensitivity_note": ""
+  },
+  "attribution": {
+    "endo": ["单位截留"],
+    "exo": ["财政紧张"],
+    "norm": ["办法未明确拨付时限"],
+    "residual": ["待核"],
+    "do_boundary": "do 仅作反事实：若按期拨付，滞留是否消失；不用于归因"
+  },
+  "qualification": {
+    "type": "违规",
+    "conclusion_ref": "C1",
+    "clause": "预算法第XX条（待核）",
+    "locus": "",
+    "proposal": "",
+    "reasoning": "示例：应拨未拨，先按违规线索处理；条款待核后改判"
+  },
+  "uncertainty": {
+    "epistemic": 0.3,
+    "aleatory": 0.1,
+    "normative": 0.2,
+    "model": 0.1,
+    "propagate": "max",
+    "formula": "",
+    "total": 0.3,
+    "confidence": 0.7,
+    "confidence_form": "1-U"
+  },
+  "conclusions": [
+    {
+      "id": "C1",
+      "statement": "D1 应拨未拨，存在资金滞留"
+    }
+  ],
+  "trace": [
+    {
+      "conclusion_id": "C1",
+      "conclusion": "D1 应拨未拨",
+      "evidence_refs": ["E2-01"],
+      "path": ["结论：应拨未拨", "拨付凭证显示超期未拨", "E2-01 拨付凭证"],
+      "falsifier": "若拨付凭证显示款项已按进度拨出，或条款经核验后并不要求该时限，本结论即被推翻"
+    }
+  ],
+  "governance": {
+    "gamma": "资金滞留影响政策落地",
+    "kappa": "下一轮审计关注拨付进度与财政库款保障",
+    "next_dimensions": ["拨付进度达成率", "库款保障到位时点"]
+  },
+  "independence": {
+    "i1": true,
+    "i2": true,
+    "i3": true,
+    "i4": true,
+    "i5": true,
+    "notes": ""
+  },
+  "versions": {
+    "axioms": "CAS-Axioms v0.1-merged（草案）",
+    "norms_verified_at": "待核",
+    "agent": "审卫明 v2.1"
+  },
+  "review": {
+    "prepared_by": "审卫明（示例）",
+    "reviewed_by": "",
+    "signed_at": "",
+    "external": false
+  }
+}

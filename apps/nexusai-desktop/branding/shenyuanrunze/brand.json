@@ -4,6 +4,11 @@
   "logo": "logo.png",
   "icns": "icon.icns",
   "ico": "icon.ico",
+  "heroMark": "mark.png",
   "artifactPrefix": "ShenYuanRunZe",
-  "workspaceDirectory": "ShenYuanRunZe"
+  "workspaceDirectory": "ShenYuanRunZe",
+  "preset": {
+    "patch": "shenweiming/cordis.patch.yml",
+    "skills": "shenweiming/skills"
+  }
 }

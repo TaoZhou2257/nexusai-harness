@@ -1,0 +1,140 @@
+{
+  "_note": "示例记录（N=∅ 路径 / 制度空白）。非真实审计项目；用于验证 V3 在规范集为空时的判定，以及 V1 覆盖、V11 可证伪字段齐备。",
+  "case_id": "EXAMPLE-002-NO-NORMS",
+  "target": "示例：某类支出在现行规范中无明确审批时限要求",
+  "norms": [],
+  "norm_path": "制度空白",
+  "gaps": [
+    {
+      "subject": "审批时限",
+      "reason": "现行条例、办法、内部制度均未规定此类支出的审批时限，属规范空白，不是执行偏差"
+    }
+  ],
+  "evidence": {
+    "e1": [
+      {
+        "id": "E1-01",
+        "name": "制度汇编（2024 版）",
+        "location": "示例项目档案/制度汇编.pdf 第 12–40 页",
+        "obtained_at": "2026-11-09",
+        "method": "调阅并逐条比对",
+        "support": "仅指示方向"
+      }
+    ],
+    "e2": [
+      {
+        "id": "E2-01",
+        "name": "审批台账（2025 年 1–9 月）",
+        "location": "示例项目档案/台账.xlsx 全部 213 条",
+        "obtained_at": "2026-11-09",
+        "method": "检查并统计",
+        "support": "直接证明"
+      }
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "D1",
+      "name": "审批时限有无规定",
+      "norm_ref": "规范空白（见 gaps[0]）",
+      "status": "已锚定",
+      "gap_reason": "",
+      "evidence_refs": ["E1-01", "E2-01"]
+    }
+  ],
+  "states": {
+    "actual": [
+      {
+        "dimension": "D1",
+        "value": "213 条中 41 条审批间隔超过 30 日，无任何条款可对照"
+      }
+    ],
+    "norm": [
+      {
+        "dimension": "D1",
+        "value": "无应然值（规范集为空）"
+      }
+    ],
+    "rel_phi": null,
+    "rel_phi_reason": "N=∅，φ 无定义域；本条只能做制度空白分析，不能判违规"
+  },
+  "difference": {
+    "metric": "boolean",
+    "threshold": "无规范即无阈值",
+    "threshold_source": "规范集为空，阈值不可声明（这正是制度空白的判据）",
+    "value": null,
+    "sensitivity": [
+      {
+        "metric": "boolean",
+        "reversed": false,
+        "note": "无应然值可比，换任何 δ 都得同一结论：不能判差异"
+      }
+    ],
+    "sensitivity_note": "只有一种适用：规范集为空时 δ 无定义"
+  },
+  "attribution": {
+    "endo": [],
+    "exo": [],
+    "norm": ["审批时限无规定（见 gaps[0]）"],
+    "residual": [],
+    "do_boundary": "本条不做归因：无规范即无违规，do 只用于说明「若补规范，审批间隔是否缩短」，不作责任推定"
+  },
+  "qualification": {
+    "type": "制度空白",
+    "conclusion_ref": "C1",
+    "clause": "",
+    "locus": "",
+    "proposal": "建议在实施办法中明确此类支出的审批时限（如 30 日）与超期说明程序，并明确台账字段",
+    "reasoning": "制度汇编逐条比对未发现时限条款，台账显示 41 条超 30 日；差异存在但无应然标准，故按制度空白处理，不追责"
+  },
+  "uncertainty": {
+    "epistemic": 0.2,
+    "aleatory": 0.1,
+    "normative": 0.4,
+    "model": 0.1,
+    "propagate": "max",
+    "formula": "",
+    "total": 0.4,
+    "confidence": 0.6,
+    "confidence_form": "1-U"
+  },
+  "conclusions": [
+    {
+      "id": "C1",
+      "statement": "该类支出审批时限在现行规范中无规定，属制度空白"
+    }
+  ],
+  "trace": [
+    {
+      "conclusion_id": "C1",
+      "conclusion": "审批时限属制度空白",
+      "evidence_refs": ["E1-01", "E2-01"],
+      "path": ["结论：无时限条款", "制度汇编逐条比对无时限要求", "E1-01 制度汇编第 12–40 页"],
+      "falsifier": "若制度汇编或其他现行文件（含上级主管部门答复）中存在该类支出的审批时限条款，本结论即被推翻，应改按违规或不规范处理"
+    }
+  ],
+  "governance": {
+    "gamma": "时限空白导致审批拖延不可归责，治理目标是把「不可归责的拖延」变成「可考核的时限」",
+    "kappa": "下一轮审计关注：时限条款是否补入、超期说明程序是否执行",
+    "next_dimensions": ["时限条款有无", "超期说明程序执行率"]
+  },
+  "independence": {
+    "i1": true,
+    "i2": true,
+    "i3": true,
+    "i4": true,
+    "i5": true,
+    "notes": ""
+  },
+  "versions": {
+    "axioms": "CAS-Axioms v0.1-merged（草案）",
+    "norms_verified_at": "2026-11-09（规范集为空，无条款可核）",
+    "agent": "审卫明 v2.1"
+  },
+  "review": {
+    "prepared_by": "审卫明（示例）",
+    "reviewed_by": "",
+    "signed_at": "",
+    "external": false
+  }
+}

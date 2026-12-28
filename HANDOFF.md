@@ -2,6 +2,22 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-12-28 · 审源润泽新 logo + 内置「审卫明」预设与 6 个技能）
+
+**审源润泽（`shenyuanrunze`）换标**：素材来自桌面 `审源润泽logo/`（白底亮绿色圆角图标，`#00B957` / `#FAFAFA`）。
+- `icon-1024.png`、`logo.png`、`mark.png` 换成包里的 1024/512 PNG；`icon.ico` 直接用包里的 `shenyuan_runze_white_bg.ico`（含 16–256）；`icon.icns` 由 `make-icons.mjs` 从新 `icon-1024.png` 重生成；`source.svg` 换成白底版 SVG。
+- `brand.json` 新增 `"heroMark": "mark.png"`：左上角侧栏和默认对话页「探索 AGI 之无限可能」前的标志都走新 `mark.png`；标题不变。桌面快捷方式/应用图标走新 `icon.ico` / `icon.icns`，登录框走 `logo.png`。其他品牌 `brand.json` 与素材未动。
+
+**审卫明预设（仅审源润泽构建）**：注入包解压后的 `01_预设/cordis.patch.yml` 与 `02_技能/` 已放进 `apps/nexusai-desktop/branding/shenyuanrunze/shenweiming/`（`cordis.patch.yml`、`skills/<6 个技能目录>`）。
+- `brand.json` 新增 `"preset": { "patch": "shenweiming/cordis.patch.yml", "skills": "shenweiming/skills" }`，只有 `NEXUSAI_CUSTOMER=shenyuanrunze` 时 `prepare-runtime.mjs` 才读取它：把 preset patch 追加到 profile 工厂 `cordis.patch.yml`（`preset-shenweiming`，`config.id: shenweiming`、显示名「审卫明」、`order: 20`），并把 6 个技能复制到 `profile/branding/skills/`。
+- 预设内 `skill-filesystem` 的 `customSkillDirs` 由 `!!js` 根据 `NEXUSAI_BRANDING_FILE` 推导为 `dirname(brand.json)/skills`，所以运行时只读包内技能目录，不写用户 home；`smoke-runtime.mjs` 现在也传 `NEXUSAI_BRANDING_FILE`。
+- **不可删除**：`src/profile-patch.cjs` 对工厂 patch 中 `insert` 的 `preset-shenweiming` 封存（`SEALED_INSERT_IDS`）。home patch 里删掉整个 insert、或加 `- id: preset-shenweiming` 禁用/覆盖，都会被忽略并在启动刷新时补回工厂定义；其他品牌工厂 patch 没有这个 id 时逻辑不生效。当前 dsh rc.5 的预设 UI 本身也没有删除按钮。
+- 预设 `name: 审卫明` 会让 `AgentPresetSection` 将其归入「自定义」而非内置分组。
+
+**本地验证（2026-12-28）**：`apps/nexusai-desktop/scripts/verify-profile-layout.mjs` 全部通过（新增封存预设删不掉、禁用不了 3 条）；`prepare-runtime.mjs --customer=shenyuanrunze` 成功，`build/profile/cordis.patch.yml` 与 `build/dump-config.yml` 含 `preset-shenweiming`，`build/profile/branding/skills/` 含 6 个技能；默认品牌 `prepare-runtime.mjs` 成功且 `branding/` 被移除、dump 不含 `preset-shenweiming`；`smoke-runtime.mjs` 启动成功（用本机 `workdsh` 的 primary runtime；只有旧 office-skills 缺 `office/SKILL.md` 的既有 warning，与本次无关）；`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过。本机 Node 26 没有 corepack，验证时用临时 `corepack` shim 调 pnpm 11.7.0，未改仓库脚本。
+
+**状态**：改动在当前分支 `v1.1` 本地，**未推送、未触发 CI、未发版**。发版或推送前先按 AGENTS 规则征得用户同意（发版先问品牌再问架构）。
+
 ## 本次交接（2026-12-16 · Windows 覆盖安装修复，v1.1 分支）
 
 **问题**：Windows 直接运行新安装包覆盖旧版时报 `Failed to uninstall old application files`，必须先去控制面板卸载。根因是 electron-builder 26.15.3 原版 NSIS 升级流程会以 `--updated` 调用旧卸载器，后者用 `atomicRMDir` 把安装目录里的文件逐个 `Rename` 到 `%TEMP%\nsXXXX.tmp\old-install`。本包 `resources/nexusai-runtime/profile` 的深路径在普通用户名下已接近/超过 260 字符，rename 失败即 abort（退出码 2）。手动卸载不走该分支，所以能卸载后再装。
