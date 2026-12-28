@@ -5,6 +5,10 @@
   "icns": "icon.icns",
   "ico": "icon.ico",
   "heroMark": "mark.png",
+  "sidebarStyle": {
+    "nameFontSize": 13,
+    "versionBadge": "light"
+  },
   "artifactPrefix": "ShenYuanRunZe",
   "workspaceDirectory": "ShenYuanRunZe",
   "preset": {

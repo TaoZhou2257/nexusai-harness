@@ -2,6 +2,14 @@
 
 > 读者：接手这个项目的**新 AI 工具或新同事**。本文自包含，读完即可开工。所有"已验证"都是真机验证（CDP 驱动运行中的桌面端 + 截图 + CI 的验收闸），不是推理。
 
+## 本次交接（2026-12-28 · 审源润泽侧栏标题字号 +1、版本号白底黑字，仅审源润泽）
+
+- `apps/nexusai-desktop/branding/shenyuanrunze/brand.json` 新增 `sidebarStyle: { nameFontSize: 13, versionBadge: "light" }`；其他品牌 `brand.json` 未动。
+- `src/nexus/customer-branding.ts` 解析该可选字段（非法值忽略），`NexusaiAuthService.getBranding` 在客户品牌存在时把它合入 `Branding`（登录前后都生效，仅该客户构建会设置），`Branding` / `BrandingFace` 增加可选字段。
+- `client/NexusaiBrand.tsx` 按收到的字段渲染：有版本号时标题 `12px → 13px`、版本徽标白底 `#FFFFFF` 黑字 `#000000`；没有该字段的其他品牌保持原样（没有版本号时的单行标题按同一偏移 17px → 18px）。
+- 本地验证：`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过；用 esbuild 打包读取三品牌 `brand.json`，只有 `shenyuanrunze` 得到 `sidebarNameFontSize=13` / `sidebarVersionBadge=light`，`isafeways`、`hzzbco` 均无字段，非法字段被忽略；`prepare-runtime.mjs --customer=shenyuanrunze --skip-primary-runtime` 组合通过，profile 内的 `brand.json` 已含新字段。尝试启动本机 Electron 做界面复核时二进制被系统 `SIGKILL`（连 `electron --version` 也如此，环境问题），未完成真机截图。
+- **状态**：本地改动，未改版本号、未推送、未发版。
+
 ## 本次交接（2026-12-28 · 审源润泽新 logo + 内置「审卫明」预设与 6 个技能）
 
 **审源润泽（`shenyuanrunze`）换标**：素材来自桌面 `审源润泽logo/`（白底亮绿色圆角图标，`#00B957` / `#FAFAFA`）。

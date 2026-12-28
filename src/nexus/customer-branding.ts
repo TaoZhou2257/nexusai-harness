@@ -28,6 +28,10 @@ export interface CustomerBranding {
   readonly heroHeadline: string
   /** Glyph in front of that headline, as a data URL ('' = the shared mark). */
   readonly heroMarkUrl: string
+  /** Sidebar brand title size override (undefined = shared 12px). */
+  readonly sidebarNameFontSize?: number
+  /** 'light' = white version badge with dark text (undefined = shared inverted badge). */
+  readonly sidebarVersionBadge?: 'light'
 }
 
 interface BrandFile {
@@ -36,6 +40,7 @@ interface BrandFile {
   readonly logo?: unknown
   readonly heroHeadline?: unknown
   readonly heroMark?: unknown
+  readonly sidebarStyle?: unknown
 }
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -102,12 +107,29 @@ async function parseBrandFile(file: string): Promise<CustomerBranding | undefine
   }
   const dir = dirname(file)
   const heroHeadline = typeof doc.heroHeadline === 'string' ? doc.heroHeadline.trim() : ''
+  const sidebarStyle = parseSidebarStyle(doc.sidebarStyle)
   return {
     name,
     markUrl: await squareMarkDataUrl(typeof doc.mark === 'string' ? join(dir, doc.mark) : ''),
     logoUrl: typeof doc.logo === 'string' ? await imageDataUrl(join(dir, doc.logo)) : '',
     heroHeadline,
     heroMarkUrl: typeof doc.heroMark === 'string' ? await imageDataUrl(join(dir, doc.heroMark)) : '',
+    ...(sidebarStyle.nameFontSize === undefined ? {} : { sidebarNameFontSize: sidebarStyle.nameFontSize }),
+    ...(sidebarStyle.versionBadge === undefined ? {} : { sidebarVersionBadge: sidebarStyle.versionBadge }),
+  }
+}
+
+/** Optional packaged sidebar styling; malformed entries drop only that override. */
+function parseSidebarStyle(value: unknown): { nameFontSize?: number; versionBadge?: 'light' } {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {}
+  const record = value as Record<string, unknown>
+  const nameFontSize = typeof record.nameFontSize === 'number' && Number.isFinite(record.nameFontSize) && record.nameFontSize > 0
+    ? record.nameFontSize
+    : undefined
+  const versionBadge = record.versionBadge === 'light' ? 'light' as const : undefined
+  return {
+    ...(nameFontSize === undefined ? {} : { nameFontSize }),
+    ...(versionBadge === undefined ? {} : { versionBadge }),
   }
 }
 

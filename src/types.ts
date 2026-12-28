@@ -154,6 +154,10 @@ export interface Branding {
   readonly heroHeadline?: string
   /** Packaged glyph for that headline. Absent means the shared mark. */
   readonly heroMarkUrl?: string
+  /** Packaged sidebar brand title size override. Absent means the shared 12px. */
+  readonly sidebarNameFontSize?: number
+  /** Packaged version-badge tone. Absent means the shared inverted badge. */
+  readonly sidebarVersionBadge?: 'light'
 }
 
 /** One tool advertised by an MCP server (JSON-Schema input, as MCP returns it). */

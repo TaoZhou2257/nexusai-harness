@@ -115,12 +115,14 @@ export function NexusaiBrandName({ auth }: { auth?: NexusaiAuthOps }): ReactNode
   // The platform's own version first (the one the login dialog shows); dsh's
   // build string is the fallback when the server cannot be reached.
   const version = (branding?.version ?? '').trim() || (branding?.dshVersion ?? '').trim()
+  const nameFontSize = branding?.sidebarNameFontSize
+  const lightBadge = branding?.sidebarVersionBadge === 'light'
   if (version === '') {
-    return <span style={{ fontSize: 17, letterSpacing: 0, whiteSpace: 'nowrap' }}>{name}</span>
+    return <span style={{ fontSize: nameFontSize === undefined ? 17 : nameFontSize + 5, letterSpacing: 0, whiteSpace: 'nowrap' }}>{name}</span>
   }
   return (
     <span style={{ flex: 'none', display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 1, height: 24, whiteSpace: 'nowrap' }}>
-      <span style={{ fontSize: 12, lineHeight: '13px', letterSpacing: 0 }}>{name}</span>
+      <span style={{ fontSize: nameFontSize ?? 12, lineHeight: '13px', letterSpacing: 0 }}>{name}</span>
       <span style={{
         flex: 'none',
         display: 'inline-flex',
@@ -128,8 +130,8 @@ export function NexusaiBrandName({ auth }: { auth?: NexusaiAuthOps }): ReactNode
         height: 10,
         padding: '0 3px',
         borderRadius: 2,
-        color: 'var(--dsw-alias-label-primary-inverted)',
-        background: 'var(--dsw-alias-label-primary)',
+        color: lightBadge ? '#000000' : 'var(--dsw-alias-label-primary-inverted)',
+        background: lightBadge ? '#FFFFFF' : 'var(--dsw-alias-label-primary)',
         fontFamily: 'var(--ds-font-family-code)',
         fontSize: 6,
         fontWeight: 500,
