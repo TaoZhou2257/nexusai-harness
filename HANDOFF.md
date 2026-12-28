@@ -16,7 +16,7 @@
 
 **本地验证（2026-12-28）**：`apps/nexusai-desktop/scripts/verify-profile-layout.mjs` 全部通过（新增封存预设删不掉、禁用不了 3 条）；`prepare-runtime.mjs --customer=shenyuanrunze` 成功，`build/profile/cordis.patch.yml` 与 `build/dump-config.yml` 含 `preset-shenweiming`，`build/profile/branding/skills/` 含 6 个技能；默认品牌 `prepare-runtime.mjs` 成功且 `branding/` 被移除、dump 不含 `preset-shenweiming`；`smoke-runtime.mjs` 启动成功（用本机 `workdsh` 的 primary runtime；只有旧 office-skills 缺 `office/SKILL.md` 的既有 warning，与本次无关）；`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过。本机 Node 26 没有 corepack，验证时用临时 `corepack` shim 调 pnpm 11.7.0，未改仓库脚本。
 
-**状态**：改动在当前分支 `v1.1` 本地，**未推送、未触发 CI、未发版**。发版或推送前先按 AGENTS 规则征得用户同意（发版先问品牌再问架构）。
+**发版 v0.1.37**：品牌 `syrz`（目录 `shenyuanrunze`，审源润泽），架构 `win`。版本 0.1.36 → 0.1.37。macOS job 为 `if: false`，Windows 矩阵只留审源润泽，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.37` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构，并保留 v1.1 自动触发。先推 tag，再推分支。
 
 ## 本次交接（2026-12-16 · Windows 覆盖安装修复，v1.1 分支）
 
