@@ -7,6 +7,7 @@
 - 现象：启动时先闪一下 `NexusAI DSH` 再变成客户品牌；原因是 `client/NexusaiBrand.tsx` 的 `useBranding()` 在首次 `getBranding()` 返回前 `branding === undefined`，侧栏标题回退到 `DEFAULT_NAME = 'NexusAI DSH'`，标记回退到默认 SVG；`client/NexusaiHero.tsx` 也会先渲染默认图标/文案。
 - 修复：`NexusaiBrand.tsx` 新增 `useBrandingState()` 返回 `{ branding, settled }`；首次请求未返回前，`NexusaiBrandName` 渲染 `null`，`NexusaiBrandMark` 渲染同尺寸空占位；`NexusaiHeroMark` 渲染同尺寸空占位，并把文案/版本 DOM 补丁推迟到 `settled` 之后。请求失败或无 `auth` 时仍按原逻辑显示默认品牌。只改首帧时序，不改任何品牌样式/数据。
 - 本地验证：`npm run build`、`npm run typecheck`、`npm run check:dsh` 通过；本机 Electron 二进制仍被系统 `SIGKILL`，未做界面截图复核。
+- **发版 v0.1.39**：品牌 `syrz`（目录 `shenyuanrunze`，审源润泽），架构 `win`。版本 0.1.38 → 0.1.39。macOS job 为 `if: false`，Windows 矩阵只留审源润泽，Release 的 `needs` 只留 windows，只上传 exe。`retry-macos-runner` 仍在。tag `v0.1.39` 打在这份提交上。随后一笔 `[skip ci]` 把 workflow 恢复成默认品牌和每一个客户目录、两架构，并保留 v1.1 自动触发。先推 tag，再推分支。
 
 ## 本次交接（2026-12-28 · 审源润泽侧栏标题字号 +1、版本号白底黑字，仅审源润泽）
 
